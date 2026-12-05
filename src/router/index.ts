@@ -1,7 +1,6 @@
 import { createRouter, createWebHashHistory } from "vue-router";
 import type { RouteRecordRaw } from "vue-router";
 
-// 导入视图组件
 const Home = () => import("@/views/Home.vue");
 const LoginRegister = () => import("@/views/LoginRegister.vue");
 const LoadingPage = () => import("@/views/LoadingPage.vue");
@@ -12,15 +11,34 @@ const PermissionManage = () => import("@/views/PermissionManage.vue");
 const Lab = () => import("@/views/Lab.vue");
 const Settings = () => import("@/views/Settings.vue");
 
-// 导入用户状态管理
 import { useUserStore } from "@/composables/useUserStore";
 
-// 定义路由配置
 const routes: Array<RouteRecordRaw> = [
   {
     path: "/",
+    redirect: "/home",
+  },
+  {
+    path: "/home",
     name: "Home",
     component: Home,
+    children: [
+      {
+        path: "dashboard",
+        name: "HomeDashboard",
+        component: () => import("@/views/Dashboard.vue"),
+      },
+      {
+        path: "chat-room",
+        name: "HomeChatRoom",
+        component: () => import("@/views/ChatRoom.vue"),
+      },
+      {
+        path: ":routePath(.*)*",
+        name: "HomeChild",
+        component: () => import("@/views/Dashboard.vue"),
+      },
+    ],
   },
   {
     path: "/login",
@@ -67,13 +85,11 @@ const routes: Array<RouteRecordRaw> = [
   },
 ];
 
-// 创建路由实例
 const router = createRouter({
   history: createWebHashHistory(import.meta.env.BASE_URL),
   routes,
 });
 
-// 路由守卫
 router.beforeEach(async (to, from, next) => {
   const token = localStorage.getItem("token");
   const publicRoutes = ["/login", "/loading"];
@@ -90,38 +106,33 @@ router.beforeEach(async (to, from, next) => {
 
   if (token && !publicRoutes.includes(to.path)) {
     try {
-      // 使用全局用户状态，避免重复调用接口
-      const { initUserInfo, isInitialized, currentRole, hasPermission } = useUserStore();
-      
-      // 如果还未初始化，先初始化
+      const { initUserInfo, isInitialized, currentRole, hasPermission } =
+        useUserStore();
+
       if (!isInitialized.value) {
         await initUserInfo();
       }
-      
+
       const userRole = currentRole.value;
 
-      // 检查路由权限要求
       if (to.meta.requiredRoles && userRole) {
         const requiredRoles = to.meta.requiredRoles as string[];
-        
-        // 开发者角色直接通过所有权限检查
-        if (userRole === 'developer') {
+
+        if (userRole === "developer") {
           return next();
         }
-        
-        // 检查是否是允许的角色
+
         if (requiredRoles.includes(userRole)) {
           return next();
         }
-        
-        // 如果是管理员或普通用户，且路由需要特定权限，检查权限
+
         if (to.meta.requiredPermission) {
           const requiredPermission = to.meta.requiredPermission as string;
           if (hasPermission(requiredPermission)) {
             return next();
           }
         }
-        
+
         next("/");
         return;
       }
