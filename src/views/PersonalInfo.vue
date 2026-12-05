@@ -315,7 +315,7 @@ const fetchUserInfo = async () => {
   }
 
   try {
-    const response = await fetch('http://localhost:3000/api/auth/me', {
+    const response = await fetch('/api/auth/me', {
       method: 'GET',
       headers: {
         'Authorization': `Bearer ${token}`,
@@ -372,7 +372,7 @@ const saveChanges = async () => {
       updateData.avatar_base64 = formData.avatar;
     }
 
-    const response = await fetch('http://localhost:3000/api/auth/update-profile', {
+    const response = await fetch('/api/auth/update-profile', {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${token}`,
@@ -477,12 +477,12 @@ onMounted(() => {
 .avatar-placeholder {
   width: 100%;
   height: 100%;
-  border: 2px dashed rgba(255, 255, 255, 0.3);
-  background: rgba(255, 255, 255, 0.05);
+  border: 2px dashed var(--theme-border);
+  background: var(--theme-surface-muted);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--theme-text-muted);
 }
 
 .avatar-placeholder svg {
@@ -496,7 +496,7 @@ onMounted(() => {
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.6);
+  background: var(--theme-overlay);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -555,7 +555,7 @@ onMounted(() => {
 }
 
 .form-group label {
-  color: v-bind('themeColors.primary');
+  color: v-bind('themeColors.primaryText');
   font-size: 14px;
   font-weight: 600;
   font-family: 'Rajdhani', sans-serif;
@@ -571,7 +571,7 @@ onMounted(() => {
 .form-icon {
   width: 20px;
   height: 20px;
-  color: v-bind('themeColors.primary');
+  color: v-bind('themeColors.primaryText');
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -588,7 +588,7 @@ onMounted(() => {
   padding: 6px 0;
   background: transparent;
   border: none;
-  color: #fff;
+  color: var(--theme-text);
   font-size: 14px;
   font-family: 'Rajdhani', sans-serif;
   outline: none;
@@ -604,7 +604,7 @@ onMounted(() => {
   padding: 6px 0;
   background: transparent;
   border: none;
-  color: #fff;
+  color: var(--theme-text);
   font-size: 14px;
   font-family: 'Rajdhani', sans-serif;
   outline: none;
@@ -627,7 +627,7 @@ onMounted(() => {
 
 .profile-divider {
   height: auto;
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--theme-border);
   margin: 25px 0;
 }
 
@@ -657,7 +657,7 @@ onMounted(() => {
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(255, 255, 255, 0.2);
+  background: var(--theme-surface-muted);
   transition: 0.3s;
 }
 
@@ -682,8 +682,8 @@ onMounted(() => {
 
 .save-btn {
   padding: 10px 50px;
-  background: rgba(13, 24, 15, 0.9);
-  color: v-bind('themeColors.primary');
+  background: var(--theme-surface);
+  color: v-bind('themeColors.primaryText');
   border: none;
   border-radius: 0;
   font-size: 16px;
@@ -740,6 +740,7 @@ onMounted(() => {
 
 .save-btn:hover:not(:disabled) {
   color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
 }
 
 .save-btn:disabled {

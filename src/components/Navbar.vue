@@ -5,7 +5,7 @@
         <button 
           class="nav-btn" 
           :class="{ active: activeNav === item.key }" 
-          @click="handleNavClick(item.key)"
+          @click="handleNavClick(item)"
           @mouseenter="handleNavHover(item.key)"
         >
           <span class="top-border"></span>
@@ -24,37 +24,53 @@
 </template>
 
 <script setup lang="ts">
-import { ref, defineProps, defineEmits } from 'vue';
+import { ref, defineProps, computed, watch } from 'vue';
 import { useTheme } from '@/composables/useTheme';
 import { soundManager } from '@/utils/soundManager';
+import { useRouter, useRoute } from 'vue-router';
 
 interface NavItem {
   key: string;
   label: string;
+  route?: string;
 }
 
-const { themeColors } = useTheme();
-
-// 导航数据
 const defaultNavItems: NavItem[] = [
-  { key: 'dashboard', label: '仪表盘' },
-  { key: 'data', label: '数据中心' },
-  { key: 'settings', label: '系统设置' },
-  { key: 'users', label: '用户管理' },
-  { key: 'security', label: '安全监控' }
+  { key: 'dashboard', label: '仪表盘', route: '/home' },
+  { key: 'settings', label: '系统设置', route: '/home/settings' },
 ];
+
+const { themeColors } = useTheme();
+const router = useRouter();
+const route = useRoute();
 
 const props = defineProps<{
   navItems?: NavItem[];
-  defaultActive?: string;
 }>();
 
-const emit = defineEmits<{
-  (e: 'nav-change', key: string): void;
-}>();
+const navItems = ref<NavItem[]>(props.navItems && props.navItems.length > 0 ? props.navItems : defaultNavItems);
 
-const navItems = ref(props.navItems || defaultNavItems);
-const activeNav = ref(props.defaultActive || 'dashboard');
+const activeNav = computed(() => {
+  const currentPath = route.path;
+  const matchedItem = navItems.value.find(item => {
+    if (!item.route) return false;
+    if (item.route === currentPath) return true;
+    if (item.route === '/home' && currentPath === '/home') return true;
+    return currentPath.startsWith(item.route + '/') || currentPath === item.route;
+  });
+  return matchedItem?.key || '';
+});
+
+watch(() => props.navItems, (newItems) => {
+  if (newItems && newItems.length > 0) {
+    navItems.value = newItems;
+  } else if (newItems && newItems.length === 0) {
+    navItems.value = defaultNavItems;
+  }
+}, { deep: true });
+
+watch(() => route.path, () => {
+}, { immediate: true });
 
 const handleNavHover = (key: string) => {
   if (activeNav.value !== key) {
@@ -62,16 +78,14 @@ const handleNavHover = (key: string) => {
   }
 };
 
-const handleNavClick = (key: string) => {
-  if (activeNav.value === key) {
+const handleNavClick = (item: NavItem) => {
+  if (activeNav.value === item.key) {
     return;
   }
   soundManager.playClickSound();
-  activeNav.value = '';
-  setTimeout(() => {
-    activeNav.value = key;
-    emit('nav-change', key);
-  }, 50);
+  if (item.route) {
+    router.push(item.route);
+  }
 };
 </script>
 
@@ -85,7 +99,7 @@ const handleNavClick = (key: string) => {
   align-items: center;
   padding: 0;
   background: transparent;
-  border-top: 1px solid #5d6365;
+  border-top: 1px solid var(--theme-border);
   position: relative;
 }
 
@@ -96,7 +110,7 @@ const handleNavClick = (key: string) => {
   left: 0;
   right: 0;
   height: 2px;
-  background: #5d6365;
+  background: var(--theme-border);
   z-index: 1;
 }
 
@@ -132,7 +146,7 @@ const handleNavClick = (key: string) => {
   left: 0;
   right: 0;
   bottom: 0;
-  background: color-mix(in srgb, v-bind('themeColors.primary') 20%, transparent);
+  background: var(--theme-primary-soft);
   transform: scaleX(0);
   transform-origin: center;
   transition: none;
@@ -168,7 +182,7 @@ const handleNavClick = (key: string) => {
   right: -2px;
   top: 50%;
   transform: translateY(-50%);
-  color: rgba(255, 255, 255, 0.35);
+  color: var(--theme-text-muted);
   font-size: 18px;
   line-height: 1;
 }
@@ -198,7 +212,7 @@ const handleNavClick = (key: string) => {
 }
 
 .nav-btn.active {
-  color: #ffffff;
+  color: var(--theme-text);
 }
 
 .top-border {
@@ -272,9 +286,9 @@ const handleNavClick = (key: string) => {
     circle at 50% 50%,
     transparent 0%,
     transparent 30%,
-    rgba(255, 255, 255, 0.1) 40%,
-    rgba(255, 255, 255, 0.25) 50%,
-    rgba(255, 255, 255, 0.1) 60%,
+    color-mix(in srgb, var(--theme-text) 10%, transparent) 40%,
+    color-mix(in srgb, var(--theme-text) 25%, transparent) 50%,
+    color-mix(in srgb, var(--theme-text) 10%, transparent) 60%,
     transparent 70%,
     transparent 100%
   );
@@ -299,9 +313,9 @@ const handleNavClick = (key: string) => {
     circle at 50% 50%,
     transparent 0%,
     transparent 30%,
-    rgba(255, 255, 255, 0.1) 40%,
-    rgba(255, 255, 255, 0.25) 50%,
-    rgba(255, 255, 255, 0.1) 60%,
+    color-mix(in srgb, var(--theme-text) 10%, transparent) 40%,
+    color-mix(in srgb, var(--theme-text) 25%, transparent) 50%,
+    color-mix(in srgb, var(--theme-text) 10%, transparent) 60%,
     transparent 70%,
     transparent 100%
   );
@@ -315,6 +329,21 @@ const handleNavClick = (key: string) => {
 
 .nav-btn.active .btn-inner .ripple-2 {
   display: block;
+}
+
+/* 浅色主题下波纹改为浅绿色，避免深色波纹显得暗沉 */
+html[data-theme="light"] .btn-inner .ripple-1,
+html[data-theme="light"] .btn-inner .ripple-2 {
+  background: radial-gradient(
+    circle at 50% 50%,
+    transparent 0%,
+    transparent 30%,
+    color-mix(in srgb, var(--theme-primary) 12%, transparent) 40%,
+    color-mix(in srgb, var(--theme-primary) 28%, transparent) 50%,
+    color-mix(in srgb, var(--theme-primary) 12%, transparent) 60%,
+    transparent 70%,
+    transparent 100%
+  );
 }
 
 @keyframes ripple {

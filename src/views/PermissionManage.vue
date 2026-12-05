@@ -567,7 +567,7 @@ const fetchAccounts = async () => {
   }
 
   try {
-    const response = await fetch('http://localhost:3000/api/auth/accounts', {
+    const response = await fetch('/api/auth/accounts', {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${token}`,
@@ -670,7 +670,7 @@ onMounted(() => {
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(255, 255, 255, 0.2);
+  background: var(--theme-surface-muted);
   transition: 0.3s;
   display: flex;
   align-items: center;
@@ -745,7 +745,7 @@ onMounted(() => {
 }
 
 .filter-label {
-  color: v-bind('themeColors.primary');
+  color: v-bind('themeColors.primaryText');
   font-size: 14px;
   font-weight: 600;
   margin-right: 12px;
@@ -759,7 +759,7 @@ onMounted(() => {
 
 .filter-btn {
   padding: 6px 12px;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--theme-surface-muted);
   border: 1px solid v-bind('themeColors.primary');
   color: v-bind('themeColors.secondary');
   font-size: 12px;
@@ -770,12 +770,12 @@ onMounted(() => {
 }
 
 .filter-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--theme-hover);
 }
 
 .filter-btn.active {
   background: v-bind('themeColors.primary');
-  color: #1a1a1a;
+  color: var(--theme-button-text);
 }
 
 .account-item,
@@ -806,7 +806,7 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--theme-surface-muted);
 }
 
 .avatar-img {
@@ -818,7 +818,7 @@ onMounted(() => {
 .avatar-default {
   width: 20px;
   height: 20px;
-  color: v-bind('themeColors.primary');
+  color: v-bind('themeColors.primaryText');
 }
 
 .role-badge, .status-badge {
@@ -914,14 +914,14 @@ onMounted(() => {
 
 .status-text.approved {
   background: linear-gradient(135deg, rgba(34, 197, 94, 0.2) 0%, rgba(22, 163, 74, 0.2) 100%);
-  color: #22c55e;
+  color: var(--theme-primary-text);
   border: 1px solid rgba(34, 197, 94, 0.5);
 }
 
 .status-text.rejected {
-  background: rgba(255, 255, 255, 0.05);
-  color: #9ca3af;
-  border: 1px solid rgba(156, 163, 175, 0.5);
+  background: var(--theme-hover);
+  color: var(--theme-text-muted);
+  border: 1px solid var(--theme-border);
 }
 
 .status-text.expired {
@@ -931,9 +931,9 @@ onMounted(() => {
 }
 
 .status-text.cancelled {
-  background: rgba(255, 255, 255, 0.05);
-  color: #6b7280;
-  border: 1px solid rgba(107, 114, 128, 0.5);
+  background: var(--theme-hover);
+  color: var(--theme-text-muted);
+  border: 1px solid var(--theme-border);
 }
 
 .permission-tags {
@@ -1007,8 +1007,8 @@ onMounted(() => {
   transform: translateX(-50%);
   margin-top: 8px;
   padding: 4px 10px;
-  background-color: rgba(0, 0, 0, 0.85);
-  color: #fff;
+  background-color: var(--theme-surface);
+  color: var(--theme-text);
   font-size: 12px;
   white-space: nowrap;
   border-radius: 4px;
@@ -1025,7 +1025,7 @@ onMounted(() => {
 }
 
 .action-btn.approve {
-  color: #34d399;
+  color: var(--theme-primary-text);
 }
 
 .action-btn.approve:hover {
@@ -1041,11 +1041,11 @@ onMounted(() => {
 }
 
 .no-action {
-  color: #888888;
+  color: var(--theme-text-muted);
 }
 
 .reject-reason {
-  color: #94a3b8;
+  color: var(--theme-secondary);
   font-size: 12px;
   cursor: pointer;
   position: relative;
@@ -1069,8 +1069,8 @@ onMounted(() => {
   transform: translateX(-50%);
   margin-top: 8px;
   padding: 4px 10px;
-  background-color: rgba(0, 0, 0, 0.85);
-  color: #fff;
+  background-color: var(--theme-surface);
+  color: var(--theme-text);
   font-size: 12px;
   white-space: nowrap;
   border-radius: 4px;
@@ -1104,11 +1104,11 @@ onMounted(() => {
   align-items: center;
   margin: 0 auto;
   padding-bottom: 15px;
-  border-bottom: 1px solid rgba(93, 95, 97, 0.5);
+  border-bottom: 1px solid var(--theme-border);
 }
 
 .detail-label {
-  color: v-bind('themeColors.primary');
+  color: v-bind('themeColors.primaryText');
   font-weight: 600;
   font-family: 'Rajdhani', sans-serif;
 }
@@ -1130,7 +1130,7 @@ onMounted(() => {
 .detail-permissions-title {
   padding: 10px 0;
   box-sizing: border-box;
-  color: v-bind('themeColors.primary');
+  color: v-bind('themeColors.primaryText');
   font-weight: 600;
   font-size: 14px;
   font-family: 'Rajdhani', sans-serif;
@@ -1158,7 +1158,7 @@ onMounted(() => {
   align-items: center;
   justify-content: space-between;
   padding: 8px 15px;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--theme-surface-muted);
   cursor: pointer;
   transition: background-color 0.3s ease;
   min-width: 140px;
@@ -1176,13 +1176,13 @@ onMounted(() => {
   left: 0;
   right: 0;
   bottom: 0;
-  border: 1px solid #5d5f61;
+  border: 1px solid var(--theme-border);
   pointer-events: none;
   transition: border-color 0.3s ease;
 }
 
 .permission-tag-item:hover:not(.disabled) {
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--theme-hover);
 }
 
 .permission-tag-item:hover:not(.disabled)::before {
@@ -1190,11 +1190,11 @@ onMounted(() => {
 }
 
 .permission-tag-item.selected {
-  background: rgba(52, 211, 153, 0.2);
+  background: var(--theme-primary-soft);
 }
 
 .permission-tag-item.selected::before {
-  border-color: #34d399;
+  border-color: var(--theme-primary);
 }
 
 .permission-tag-item.disabled {
@@ -1210,11 +1210,11 @@ onMounted(() => {
 }
 
 .permission-tag-item.selected .tag-name {
-  color: #34d399;
+  color: var(--theme-primary-text);
 }
 
 .tag-check {
-  color: #34d399;
+  color: var(--theme-primary-text);
   font-size: 14px;
   font-weight: bold;
   margin-left: 8px;
@@ -1290,14 +1290,14 @@ onMounted(() => {
 }
 
 .detail-actions .confirm-btn.cancel {
-  background: rgba(22, 23, 24, 0.9);
-  color: #bfc2c7;
+  background: var(--theme-surface);
+  color: var(--theme-secondary);
   border: none;
-  box-shadow: inset 0 0 0 0.5px #bfc2c7, 0 3px 0 0 #bfc2c7;
+  box-shadow: inset 0 0 0 0.5px var(--theme-secondary), 0 3px 0 0 var(--theme-secondary);
 }
 
 .detail-actions .confirm-btn.cancel::before {
-  background: #bfc2c7;
+  background: var(--theme-secondary);
 }
 
 .detail-actions .confirm-btn.cancel:hover::before {
@@ -1306,11 +1306,12 @@ onMounted(() => {
 
 .detail-actions .confirm-btn.cancel:hover {
   color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
 }
 
 .detail-actions .confirm-btn.confirm {
-  background: rgba(13, 24, 15, 0.9);
-  color: v-bind('themeColors.primary');
+  background: var(--theme-surface);
+  color: v-bind('themeColors.primaryText');
   border: none;
   box-shadow: inset 0 0 0 0.5px v-bind('themeColors.primary'), 0 3px 0 0 v-bind('themeColors.primary');
 }
@@ -1325,6 +1326,7 @@ onMounted(() => {
 
 .detail-actions .confirm-btn.confirm:hover {
   color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
 }
 
 /* Reject Dialog */
@@ -1341,7 +1343,7 @@ onMounted(() => {
   width: 400px;
   height: 100px;
   padding: 10px;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--theme-surface-muted);
   border: 1px solid v-bind('themeColors.primary');
   color: v-bind('themeColors.secondary');
   font-size: 14px;
@@ -1352,11 +1354,11 @@ onMounted(() => {
 }
 
 .reject-textarea::placeholder {
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--theme-text-muted);
 }
 
 .reject-textarea:focus {
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--theme-hover);
 }
 
 .reject-buttons {
@@ -1418,14 +1420,14 @@ onMounted(() => {
 }
 
 .reject-btn.cancel {
-  background: rgba(22, 23, 24, 0.9);
-  color: #bfc2c7;
+  background: var(--theme-surface);
+  color: var(--theme-secondary);
   border: none;
-  box-shadow: inset 0 0 0 0.5px #bfc2c7, 0 3px 0 0 #bfc2c7;
+  box-shadow: inset 0 0 0 0.5px var(--theme-secondary), 0 3px 0 0 var(--theme-secondary);
 }
 
 .reject-btn.cancel::before {
-  background: #bfc2c7;
+  background: var(--theme-secondary);
 }
 
 .reject-btn.cancel:hover::before {
@@ -1434,11 +1436,12 @@ onMounted(() => {
 
 .reject-btn.cancel:hover {
   color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
 }
 
 .reject-btn.confirm {
-  background: rgba(13, 24, 15, 0.9);
-  color: v-bind('themeColors.primary');
+  background: var(--theme-surface);
+  color: v-bind('themeColors.primaryText');
   border: none;
   box-shadow: inset 0 0 0 0.5px v-bind('themeColors.primary'), 0 3px 0 0 v-bind('themeColors.primary');
 }
@@ -1453,6 +1456,7 @@ onMounted(() => {
 
 .reject-btn.confirm:hover {
   color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
 }
 
 @media (max-width: 768px) {

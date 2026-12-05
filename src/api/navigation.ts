@@ -9,8 +9,9 @@ export const getNavigations = async () => {
   return data;
 };
 
-export const getAllNavigations = async () => {
-  const data = await request(`${API_BASE}/all`, {
+export const getAllNavigations = async (params?: { page?: number; page_size?: number }) => {
+  const query = new URLSearchParams(params).toString();
+  const data = await request(`${API_BASE}/all${query ? `?${query}` : ''}`, {
     method: 'GET',
   });
   return data;
@@ -39,10 +40,44 @@ export const deleteNavigation = async (id: number) => {
   return data;
 };
 
+export const getNavigationMenu = async () => {
+  const data = await request(`${API_BASE}/menu`, {
+    method: 'GET',
+  });
+  return data;
+};
+
+export const addNavigationMenu = async (navigationId: number) => {
+  const data = await request(`${API_BASE}/menu`, {
+    method: 'POST',
+    body: { navigation_id: navigationId },
+  });
+  return data;
+};
+
+export const removeNavigationMenu = async (menuId: number) => {
+  const data = await request(`${API_BASE}/menu/${menuId}`, {
+    method: 'DELETE',
+  });
+  return data;
+};
+
+export const updateNavigationMenuSort = async (menuId: number, direction: 'up' | 'down') => {
+  const data = await request(`${API_BASE}/menu/${menuId}/sort`, {
+    method: 'PUT',
+    body: { direction },
+  });
+  return data;
+};
+
 export default {
   getNavigations,
   getAllNavigations,
   createNavigation,
   updateNavigation,
   deleteNavigation,
+  getNavigationMenu,
+  addNavigationMenu,
+  removeNavigationMenu,
+  updateNavigationMenuSort,
 };

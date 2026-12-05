@@ -102,7 +102,7 @@ watch(() => props.visible, (newVal) => {
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.575);
+  background: var(--theme-overlay);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -129,13 +129,13 @@ watch(() => props.visible, (newVal) => {
 }
 
 .confirm-dialog {
-  background: #0f0f0fad;
-  border-top: 1px solid #5d5f61;
-  border-bottom: 1px solid #5d5f61;
+  background: var(--theme-surface-glass);
+  border-top: 1px solid var(--theme-border);
+  border-bottom: 1px solid var(--theme-border);
   width: 100%;
   height: 250px;
   text-align: center;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--theme-shadow);
   animation: expandFromCenter 0.3s ease forwards;
   display: flex;
   flex-direction: column;
@@ -224,14 +224,14 @@ watch(() => props.visible, (newVal) => {
 }
 
 .confirm-btn.cancel {
-  background: rgba(22, 23, 24, 0.9);
-  color: #bfc2c7;
+  background: var(--theme-surface-muted);
+  color: var(--theme-secondary);
   border: none;
-  box-shadow: inset 0 0 0 0.5px #bfc2c7, 0 3px 0 0 #bfc2c7;
+  box-shadow: inset 0 0 0 0.5px var(--theme-secondary), 0 3px 0 0 var(--theme-secondary);
 }
 
 .confirm-btn.cancel::before {
-  background: #bfc2c7;
+  background: var(--theme-secondary);
 }
 
 .confirm-btn.cancel:hover::before {
@@ -240,11 +240,12 @@ watch(() => props.visible, (newVal) => {
 
 .confirm-btn.cancel:hover {
   color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
 }
 
 .confirm-btn.confirm {
-  background: rgba(13, 24, 15, 0.9);
-  color: v-bind('themeColors.primary');
+  background: var(--theme-surface-muted);
+  color: v-bind('themeColors.primaryText');
   border: none;
   box-shadow: inset 0 0 0 0.5px v-bind('themeColors.primary'), 0 3px 0 0 v-bind('themeColors.primary');
 }
@@ -259,5 +260,6 @@ watch(() => props.visible, (newVal) => {
 
 .confirm-btn.confirm:hover {
   color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
 }
 </style>

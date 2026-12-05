@@ -15,7 +15,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue';
+import { ref, onUnmounted } from 'vue';
 
 interface Toast {
   id: number;
@@ -95,14 +95,14 @@ onUnmounted(() => {
   align-items: center;
   gap: 10px;
   padding: 12px 20px;
-  background: rgba(20, 20, 20, 0.95);
+  background: var(--theme-surface-glass);
   border-radius: 0;
   font-family: 'Rajdhani', sans-serif;
   font-size: 14px;
   font-weight: 600;
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+  border: 1px solid var(--theme-border);
+  box-shadow: var(--theme-shadow);
   animation: slideIn 0.3s ease;
 }
 
@@ -122,7 +122,7 @@ onUnmounted(() => {
 .toast-close {
   background: transparent;
   border: none;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--theme-text-muted);
   font-size: 18px;
   cursor: pointer;
   padding: 0;
@@ -135,7 +135,7 @@ onUnmounted(() => {
 }
 
 .toast-close:hover {
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--theme-secondary);
 }
 
 .toast-item.success {

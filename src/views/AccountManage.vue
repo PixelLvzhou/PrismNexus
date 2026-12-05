@@ -361,7 +361,7 @@ const fetchAccounts = async (page = 1) => {
   }
 
   try {
-    const response = await fetch('http://localhost:3000/api/auth/accounts', {
+    const response = await fetch('/api/auth/accounts', {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${token}`,
@@ -428,7 +428,7 @@ const toggleStatus = async (user: User) => {
   if (!token) return;
 
   try {
-    const response = await fetch('http://localhost:3000/api/auth/accounts', {
+    const response = await fetch('/api/auth/accounts', {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${token}`,
@@ -458,7 +458,7 @@ const setUserRole = async (user: User, role: string) => {
   if (!token) return;
 
   try {
-    const response = await fetch('http://localhost:3000/api/auth/accounts', {
+    const response = await fetch('/api/auth/accounts', {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${token}`,
@@ -488,7 +488,7 @@ const deleteUser = async (user: User) => {
   if (!token) return;
 
   try {
-    const response = await fetch('http://localhost:3000/api/auth/accounts', {
+    const response = await fetch('/api/auth/accounts', {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${token}`,
@@ -593,8 +593,8 @@ onMounted(() => {
 
 .apply-btn {
   padding: 8px 20px;
-  background: rgba(13, 24, 15, 0.9);
-  color: v-bind('themeColors.primary');
+  background: var(--theme-surface);
+  color: v-bind('themeColors.primaryText');
   border: 1px solid v-bind('themeColors.primary');
   font-size: 14px;
   font-weight: 600;
@@ -606,7 +606,7 @@ onMounted(() => {
 
 .apply-btn:hover:not(:disabled) {
   background: v-bind('themeColors.primary');
-  color: #1a1a1a;
+  color: var(--theme-button-text);
 }
 
 .apply-btn:disabled {
@@ -631,7 +631,7 @@ onMounted(() => {
 }
 
 .hint-cancel {
-  color: #94a3b8;
+  color: var(--theme-secondary);
   font-size: 13px;
   font-family: 'Rajdhani', sans-serif;
   cursor: pointer;
@@ -668,7 +668,7 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--theme-surface-muted);
 }
 
 .avatar-img {
@@ -680,7 +680,7 @@ onMounted(() => {
 .avatar-default {
   width: 20px;
   height: 20px;
-  color: v-bind('themeColors.primary');
+  color: v-bind('themeColors.primaryText');
 }
 
 .account-item.actions {
@@ -774,8 +774,8 @@ onMounted(() => {
   transform: translateX(-50%);
   margin-top: 8px;
   padding: 4px 10px;
-  background-color: rgba(0, 0, 0, 0.85);
-  color: #fff;
+  background-color: var(--theme-surface);
+  color: var(--theme-text);
   font-size: 12px;
   white-space: nowrap;
   border-radius: 4px;
@@ -796,7 +796,7 @@ onMounted(() => {
 }
 
 .action-btn.status.disabled {
-  color: #34d399;
+  color: var(--theme-primary-text);
 }
 
 .action-btn.role-admin {
@@ -808,7 +808,7 @@ onMounted(() => {
 }
 
 .action-btn.role-user {
-  color: #4ade80;
+  color: var(--theme-primary-text);
 }
 
 .action-btn.role-user:hover {
@@ -820,7 +820,7 @@ onMounted(() => {
 }
 
 .no-permission-hint {
-  color: #888888;
+  color: var(--theme-text-muted);
   font-size: 12px;
   font-family: 'Rajdhani', sans-serif;
   font-weight: 600;

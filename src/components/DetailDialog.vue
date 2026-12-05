@@ -10,7 +10,6 @@
 
 <script setup lang="ts">
 import { ref, watch } from 'vue';
-import { useTheme } from '@/composables/useTheme';
 import { soundManager } from '@/utils/soundManager';
 
 interface Props {
@@ -27,7 +26,6 @@ const emit = defineEmits<{
   (e: 'update:visible', value: boolean): void;
 }>();
 
-const { themeColors } = useTheme();
 const isClosing = ref(false);
 
 const handleClose = () => {
@@ -58,7 +56,7 @@ defineExpose({ handleClose });
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.575);
+  background: var(--theme-overlay);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -85,12 +83,12 @@ defineExpose({ handleClose });
 }
 
 .detail-dialog {
-  background: #0f0f0fad;
-  border-top: 1px solid #5d5f61;
-  border-bottom: 1px solid #5d5f61;
+  background: var(--theme-surface-glass);
+  border-top: 1px solid var(--theme-border);
+  border-bottom: 1px solid var(--theme-border);
   width: 100%;
   text-align: center;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--theme-shadow);
   animation: expandFromCenter 0.3s ease forwards;
   display: flex;
   flex-direction: column;

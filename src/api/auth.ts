@@ -41,8 +41,14 @@ export const register = async (userData: {
   }
 };
 
-export const logout = (): void => {
-  localStorage.removeItem('token');
+export const logout = async (): Promise<void> => {
+  try {
+    await request('/api/auth/logout', { method: 'POST' });
+  } catch {
+    // 会话已失效时忽略，本地仍然清理
+  } finally {
+    localStorage.removeItem('token');
+  }
 };
 
 export const isAuthenticated = (): boolean => {

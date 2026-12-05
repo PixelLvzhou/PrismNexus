@@ -52,12 +52,12 @@ const goBack = () => {
 .settings-title {
   font-size: 32px;
   font-weight: bold;
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--theme-text);
   margin-bottom: 20px;
 }
 
 .settings-desc {
   font-size: 16px;
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--theme-secondary);
 }
 </style>

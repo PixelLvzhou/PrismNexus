@@ -71,9 +71,9 @@ defineExpose({
   width: 500px;
   height: 100vh;
   z-index: 999;
-  background: rgba(0, 0, 0, 0.85);
+  background: var(--theme-surface-glass);
   backdrop-filter: blur(20px);
-  border-left: 1px solid rgba(255, 255, 255, 0.15);
+  border-left: 1px solid var(--theme-border);
   display: flex;
   flex-direction: column;
 }
@@ -90,20 +90,20 @@ defineExpose({
   justify-content: space-between;
   align-items: center;
   padding: 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid var(--theme-border);
 }
 
 .panel-title {
   font-family: 'Rajdhani', sans-serif;
   font-size: 14px;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--theme-text);
 }
 
 .close-btn {
   background: transparent;
   border: none;
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--theme-text-muted);
   font-size: 20px;
   cursor: pointer;
   padding: 0;
@@ -116,7 +116,7 @@ defineExpose({
 }
 
 .close-btn:hover {
-  color: #ffffff;
+  color: var(--theme-text);
 }
 
 .panel-body {
@@ -128,14 +128,14 @@ defineExpose({
 .placeholder-text {
   font-family: 'Rajdhani', sans-serif;
   font-size: 14px;
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--theme-text-muted);
   text-align: center;
   padding-top: 40px;
 }
 
 .panel-footer {
   padding: 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid var(--theme-border);
 }
 
 /* 滑入滑出动画 */

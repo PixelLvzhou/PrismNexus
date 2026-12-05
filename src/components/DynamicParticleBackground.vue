@@ -1,9 +1,9 @@
 <template>
-  <canvas ref="canvasRef" class="particle-canvas" :class="{ 'container-mode': containerMode }"></canvas>
+  <canvas v-show="themeColors.scheme === 'dark'" ref="canvasRef" class="particle-canvas" :class="{ 'container-mode': containerMode }"></canvas>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, watch, computed } from 'vue';
+import { ref, onMounted, onUnmounted, watch } from 'vue';
 import { useTheme } from '@/composables/useTheme';
 
 const props = defineProps<{
@@ -11,7 +11,6 @@ const props = defineProps<{
 }>();
 
 const canvasRef = ref<HTMLCanvasElement | null>(null);
-const containerRef = ref<HTMLDivElement | null>(null);
 const { themeColors } = useTheme();
 
 interface Particle {
@@ -129,26 +128,48 @@ const updateParticles = () => {
   });
 };
 
+const getParticleRgb = () => {
+  const hex = themeColors.value.particleBase;
+  return {
+    r: parseInt(hex.slice(1, 3), 16),
+    g: parseInt(hex.slice(3, 5), 16),
+    b: parseInt(hex.slice(5, 7), 16),
+  };
+};
+
 const drawParticles = () => {
   if (!ctx || !canvasRef.value) return;
 
-  ctx.fillStyle = themeColors.value.background;
-  ctx.fillRect(0, 0, canvasRef.value.width, canvasRef.value.height);
+  const context = ctx;
+
+  // 浅色主题暂时隐藏粒子背景，露出纯白页面背景
+  if (themeColors.value.scheme === 'light') {
+    context.clearRect(0, 0, canvasRef.value.width, canvasRef.value.height);
+    return;
+  }
+
+  context.fillStyle = themeColors.value.background;
+  context.fillRect(0, 0, canvasRef.value.width, canvasRef.value.height);
+
+  const isLight = themeColors.value.scheme === 'light';
+  const particleRgb = getParticleRgb();
 
   particles.forEach((particle) => {
     const alpha = particle.brightness;
-    
+
     if (particle.brightness > BASE_BRIGHTNESS + 0.15) {
       const r = parseInt(themeColors.value.primary.slice(1, 3), 16);
       const g = parseInt(themeColors.value.primary.slice(3, 5), 16);
       const b = parseInt(themeColors.value.primary.slice(5, 7), 16);
-      ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      context.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    } else if (isLight) {
+      context.fillStyle = `rgba(${particleRgb.r}, ${particleRgb.g}, ${particleRgb.b}, ${alpha})`;
     } else {
       const grayValue = Math.floor(60 + particle.brightness * 80);
-      ctx.fillStyle = `rgba(${grayValue}, ${grayValue}, ${grayValue}, ${alpha})`;
+      context.fillStyle = `rgba(${grayValue}, ${grayValue}, ${grayValue}, ${alpha})`;
     }
 
-    ctx.fillRect(particle.x - particle.size / 2, particle.y - particle.size / 2, particle.size, particle.size);
+    context.fillRect(particle.x - particle.size / 2, particle.y - particle.size / 2, particle.size, particle.size);
   });
 };
 

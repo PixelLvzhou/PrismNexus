@@ -8,12 +8,11 @@
         </div>
         <h1>
           <span :style="{ color: themeColors.text }">Secure</span>
-          <span :style="{ color: themeColors.primary }"> Access</span>
+          <span :style="{ color: themeColors.primaryText }"> Access</span>
         </h1>
         <p>Loading System Resources...</p>
       </div>
       
-      <!-- 加载状态文字 -->
       <div class="loading-status">
         <span class="loading-dots">
           <span class="dot"></span>
@@ -23,9 +22,7 @@
       </div>
     </div>
     
-    <!-- 底部进度条和信息层 -->
     <div class="progress-wrapper">
-      <!-- 毛玻璃信息层 -->
       <div class="info-overlay">
         <div class="info-left">
           <div class="info-text">正在加载系统资源，请稍候...</div>
@@ -35,7 +32,6 @@
         </div>
       </div>
       
-      <!-- 进度条 -->
       <div class="progress-container">
         <div class="progress-bar">
           <div class="progress-fill" :style="{ backgroundColor: themeColors.primary, width: `${progress}%` }"></div>
@@ -57,8 +53,8 @@ const { themeColors } = useTheme();
 const progress = ref(0);
 
 onMounted(() => {
-  const duration = 4000; // 4秒
-  const interval = 40; // 每40ms更新一次
+  const duration = 2000;
+  const interval = 20;
   const step = 100 / (duration / interval);
   
   const timer = setInterval(() => {
@@ -69,7 +65,6 @@ onMounted(() => {
   }, interval);
   
   setTimeout(() => {
-    // 加载完成后跳转到首页
     router.replace('/');
   }, duration);
 });
@@ -85,6 +80,7 @@ onMounted(() => {
   flex-direction: column;
   justify-content: center;
   align-items: center;
+  background-color: var(--theme-background);
 }
 
 .loading-content {
@@ -166,7 +162,7 @@ onMounted(() => {
 .loading-status {
   font-family: 'Rajdhani', '宋体', 'SimSun', serif;
   font-size: 16px;
-  color: v-bind('themeColors.primary');
+  color: v-bind('themeColors.primaryText');
   font-weight: bold;
 }
 
@@ -221,8 +217,8 @@ onMounted(() => {
 
 .info-overlay {
   width: 100%;
-  height: 40px; /* 进度条高度8px的5倍 */
-  background: rgba(30, 30, 30, 0.7);
+  height: 40px;
+  background: var(--theme-surface-glass);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   display: flex;
@@ -230,7 +226,7 @@ onMounted(() => {
   align-items: center;
   padding: 0 30px;
   box-sizing: border-box;
-  z-index: 1; /* 比进度条低一级 */
+  z-index: 1;
 }
 
 .info-left {
@@ -241,7 +237,7 @@ onMounted(() => {
 .info-text {
   font-family: 'Rajdhani', sans-serif;
   font-size: 14px;
-  color: #c0c0c0;
+  color: var(--theme-secondary);
   font-weight: 500;
 }
 
@@ -253,7 +249,7 @@ onMounted(() => {
 .progress-percent {
   font-family: 'Orbitron', 'Rajdhani', sans-serif;
   font-size: 18px;
-  color: #e0e0e0; /* 灰白色 */
+  color: var(--theme-text);
   font-weight: bold;
 }
 
@@ -267,13 +263,13 @@ onMounted(() => {
   flex-direction: column;
   align-items: center;
   box-sizing: border-box;
-  z-index: 2; /* 进度条在最上面 */
+  z-index: 2;
 }
 
 .progress-bar {
   width: 100%;
   height: 8px;
-  background-color: rgba(128, 128, 128, 0.3);
+  background-color: var(--theme-border);
   border-radius: 0;
   overflow: hidden;
   position: relative;

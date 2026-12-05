@@ -55,9 +55,9 @@ onUnmounted(() => {
   align-items: flex-start;
   padding: 18px 24px;
   min-width: 260px;
-  background: rgba(0, 0, 0, 0.6);
+  background: var(--theme-surface-glass);
   backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  border: 1px solid var(--theme-border);
   border-radius: 8px;
   transition: transform 0.3s ease, box-shadow 0.3s ease, opacity 0.6s ease-out;
   opacity: 0;
@@ -71,7 +71,7 @@ onUnmounted(() => {
 
 .datetime-panel:hover {
   transform: translateX(5px);
-  box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--theme-shadow);
 }
 
 .date-text {
@@ -86,7 +86,7 @@ onUnmounted(() => {
 .time-text {
   font-family: 'Orbitron', 'Rajdhani', sans-serif;
   font-size: 24px;
-  color: v-bind('themeColors.primary');
+  color: v-bind('themeColors.primaryText');
   font-weight: 700;
   letter-spacing: 3px;
   text-shadow: v-bind('`0 0 15px ${themeColors.primary}80`');

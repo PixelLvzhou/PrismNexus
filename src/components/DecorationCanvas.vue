@@ -120,7 +120,7 @@ const handleMouseLeave = () => {
 
 onMounted(() => {
   console.log('DecorationCanvas mounted, currentTheme:', currentTheme.value);
-  console.log('themeColors.primary:', themeColors.primary);
+  console.log('themeColors.primary:', themeColors.value.primary);
   drawShape();
   window.addEventListener('resize', drawShape);
 });

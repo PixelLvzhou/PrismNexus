@@ -20,7 +20,7 @@
         </div>
         <h1>
           <span :style="{ color: themeColors.text }">Secure</span>
-          <span :style="{ color: themeColors.primary }"> Access</span>
+          <span :style="{ color: themeColors.primaryText }"> Access</span>
         </h1>
         <p>Identity Verification</p>
       </div>
@@ -407,7 +407,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive } from 'vue';
+import { ref, reactive, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { login, register, sendVerificationCode as sendCodeApi, resetPassword, verifyCode } from '@/api/auth';
 import { useTheme } from '@/composables/useTheme';
@@ -460,6 +460,18 @@ const countdown = ref(60);
 const canSendRegisterCode = ref(true);
 const registerSendCodeText = ref('发送验证码');
 const registerCountdown = ref(60);
+
+// 展示登录态失效 / 被顶号提示（由请求拦截器写入）
+onMounted(() => {
+  const notice = sessionStorage.getItem('auth_notice');
+  if (notice) {
+    apiError.value = notice;
+    sessionStorage.removeItem('auth_notice');
+    setTimeout(() => {
+      apiError.value = '';
+    }, 5000);
+  }
+});
 
 // Password visibility
 const showLoginPassword = ref(false);
@@ -701,7 +713,7 @@ const sendRegisterVerificationCode = async () => {
   canSendRegisterCode.value = false;
   
   try {
-    const response = await fetch('http://localhost:3000/api/auth/send-code', {
+    const response = await fetch('/api/auth/send-code', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -837,7 +849,7 @@ const sendVerificationCode = async () => {
     canSendCode.value = false;
     
     // 调用发送验证码API
-    const response = await fetch('http://localhost:3000/api/auth/send-code', {
+    const response = await fetch('/api/auth/send-code', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -987,6 +999,7 @@ const switchToLogin = () => {
   height: 100vh;
   position: relative;
   overflow: hidden;
+  background-color: var(--theme-background);
 }
 
 .page-content {
@@ -1037,7 +1050,7 @@ const switchToLogin = () => {
   font-family: 'Black Ops One', 'Orbitron', 'Rajdhani', '宋体', 'SimSun', serif;
   font-size: 26px;
   font-weight: 900;
-  color: v-bind('themeColors.primary');
+  color: v-bind('themeColors.primaryText');
   transition: color 0.3s ease;
   line-height: 1;
   transform: translateY(2px) translateX(-6px);
@@ -1075,7 +1088,7 @@ const switchToLogin = () => {
   font-family: 'Orbitron', 'Rajdhani', '宋体', 'SimSun', serif;
   font-size: 26px;
   font-weight: 900;
-  color: v-bind('themeColors.primary');
+  color: v-bind('themeColors.primaryText');
   transition: color 0.3s ease;
 }
 
@@ -1200,16 +1213,16 @@ const switchToLogin = () => {
 }
 
 .form-scroll-container::-webkit-scrollbar-track {
-  background: rgba(128, 128, 128, 0.1);
+  background: var(--theme-grid-color);
 }
 
 .form-scroll-container::-webkit-scrollbar-thumb {
-  background: rgba(15, 247, 150, 0.5);
+  background: var(--theme-primary);
   border-radius: 3px;
 }
 
 .form-scroll-container::-webkit-scrollbar-thumb:hover {
-  background: rgba(15, 247, 150, 0.8);
+  background: var(--theme-primary);
 }
 
 .form-section {
@@ -1275,7 +1288,7 @@ const switchToLogin = () => {
 }
 
 .form-group:focus-within .icon {
-  color: v-bind('themeColors.primary');
+  color: v-bind('themeColors.primaryText');
 }
 
 .input-wrapper {
@@ -1370,7 +1383,7 @@ const switchToLogin = () => {
   left: 5px;
   top: 50%;
   transform: translateY(-50%);
-  color: rgba(128, 128, 128, 0.8);
+  color: var(--theme-text-muted);
   transition: color 0.3s ease;
 }
 
@@ -1381,7 +1394,7 @@ const switchToLogin = () => {
   border: none;
   border-bottom: none;
   border-radius: 0;
-  color: #fff;
+  color: var(--theme-text);
   font-family: 'Rajdhani', '宋体', 'SimSun', serif;
   font-size: 15px;
   font-weight: 500;
@@ -1396,7 +1409,7 @@ const switchToLogin = () => {
 
 
 .form-group input::placeholder {
-  color: rgba(128, 128, 128, 0.5);
+  color: var(--theme-text-muted);
   font-family: 'Rajdhani', '宋体', 'SimSun', serif;
   font-size: 13px;
   transition: color 0.3s ease;
@@ -1495,7 +1508,7 @@ const switchToLogin = () => {
   font-family: 'Rajdhani', '宋体', 'SimSun', serif;
   font-size: 13px;
   font-weight: 500;
-  color: v-bind('themeColors.primary');
+  color: v-bind('themeColors.primaryText');
   margin: 10px 0;
   animation: blink 1s infinite;
   transition: color 0.3s ease;
@@ -1510,7 +1523,7 @@ const switchToLogin = () => {
   font-family: 'Rajdhani', '宋体', 'SimSun', serif;
   font-size: 11px;
   font-weight: 500;
-  color: v-bind('themeColors.primary');
+  color: v-bind('themeColors.primaryText');
   margin-top: 20px;
   letter-spacing: 1px;
   transition: color 0.3s ease;
@@ -1534,14 +1547,14 @@ const switchToLogin = () => {
 
 .success-icon i {
   font-size: 40px;
-  color: v-bind('themeColors.primary');
+  color: v-bind('themeColors.primaryText');
 }
 
 .success-message h3 {
   font-family: 'Rajdhani', '宋体', 'SimSun', serif;
   font-size: 20px;
   font-weight: bold;
-  color: v-bind('themeColors.primary');
+  color: v-bind('themeColors.primaryText');
   margin: 0 0 10px;
   transition: color 0.3s ease;
 }
@@ -1549,7 +1562,7 @@ const switchToLogin = () => {
 .success-message p {
   font-family: 'Rajdhani', '宋体', 'SimSun', serif;
   font-size: 12px;
-  color: v-bind('themeColors.primary');
+  color: v-bind('themeColors.primaryText');
   margin: 0 0 20px;
   transition: color 0.3s ease;
 }
@@ -1674,7 +1687,7 @@ const switchToLogin = () => {
     top: 34px;
     border-left: 20px solid transparent;
     border-right: 20px solid transparent;
-    border-bottom: 34px solid #000;
+    border-bottom: 34px solid var(--theme-background);
   }
 }
 </style>

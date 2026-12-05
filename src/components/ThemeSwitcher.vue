@@ -1,68 +1,64 @@
 <template>
   <div class="theme-switcher">
-    <div 
-      class="theme-button" 
-      :class="{ 'theme-button-active': localShowMenu }" 
-      @click="handleToggleMenu"
-      :style="{ color: themeColors.primary }"
+    <span class="theme-thumb" :class="{ 'theme-thumb-light': !isDarkTheme }"></span>
+    <button
+      type="button"
+      class="theme-option theme-option-dark"
+      :class="{ active: isDarkTheme }"
+      :aria-pressed="isDarkTheme"
+      aria-label="暗黑模式"
+      @click="selectTheme('安全辉光', $event)"
     >
-      Prism Switch
-    </div>
-    <div class="theme-menu" :class="{ 'theme-menu-open': localShowMenu }">
-      <div 
-        v-for="(color, theme) in themes" 
-        :key="theme"
-        class="theme-item"
-        @click="handleSwitchTheme(theme)"
-        :style="{ color: color.primary }"
-      >
-        <div class="theme-item-icon" :style="{ borderBottomColor: color.primary }">
-          <div class="theme-item-inner-icon"></div>
-        </div>
-        {{ theme }}
-      </div>
-    </div>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+        <path d="M12 2a10 10 0 1 0 10 10c0-.46-.04-.92-.1-1.36a7 7 0 0 1-9.54-9.54C12.92 2.04 12.46 2 12 2z"/>
+      </svg>
+    </button>
+    <button
+      type="button"
+      class="theme-option theme-option-light"
+      :class="{ active: !isDarkTheme }"
+      :aria-pressed="!isDarkTheme"
+      aria-label="亮色模式"
+      @click="selectTheme('晨曦浅色', $event)"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+        <path d="M11 1h2v3.5h-2zM11 19.5h2V23h-2zM1 11h3.5v2H1zM19.5 11H23v2h-3.5zM3.5 2.1l2.5 2.5-1.4 1.4-2.5-2.5zM17.9 16.5l2.5 2.5-1.4 1.4-2.5-2.5zM20.5 2.1l1.4 1.4-2.5 2.5-1.4-1.4zM5.9 16.5l1.4 1.4-2.5 2.5-1.4-1.4zM12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/>
+      </svg>
+    </button>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue';
-import { useTheme } from '@/composables/useTheme';
+import { computed } from 'vue';
+import { useTheme, type ThemeName } from '@/composables/useTheme';
 
-const { closeThemeMenu, switchTheme, themes, themeColors } = useTheme();
+const { currentTheme, switchTheme } = useTheme();
 
-const localShowMenu = ref(false);
+const isDarkTheme = computed(() => currentTheme.value === '安全辉光');
 
-const handleToggleMenu = () => {
-  localShowMenu.value = !localShowMenu.value;
+const selectTheme = (theme: ThemeName, event: MouseEvent) => {
+  const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+  switchTheme(theme, {
+    x: rect.left + rect.width / 2,
+    y: rect.top + rect.height / 2,
+  });
 };
-
-const handleSwitchTheme = (theme: string) => {
-  switchTheme(theme);
-  localShowMenu.value = false;
-};
-
-const handleClickOutside = (event: MouseEvent) => {
-  const themeSwitcher = document.querySelector('.theme-switcher');
-  if (themeSwitcher && !themeSwitcher.contains(event.target as Node)) {
-    localShowMenu.value = false;
-  }
-};
-
-onMounted(() => {
-  localShowMenu.value = false;
-  document.addEventListener('click', handleClickOutside);
-});
-
-onUnmounted(() => {
-  document.removeEventListener('click', handleClickOutside);
-});
 </script>
 
 <style scoped>
 .theme-switcher {
   position: relative;
-  width: 120px;
+  display: inline-flex;
+  align-items: center;
+  width: 78px;
+  height: 36px;
+  padding: 3px;
+  box-sizing: border-box;
+  border: 1px solid var(--theme-border);
+  border-radius: 18px;
+  background-color: var(--theme-surfaceMuted);
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+  z-index: 100;
 }
 
 .theme-switcher.position-absolute {
@@ -72,98 +68,61 @@ onUnmounted(() => {
   z-index: 100;
 }
 
-.theme-button {
-  width: 100%;
-  text-align: right;
-  font-family: 'Orbitron', 'Rajdhani', '宋体', 'SimSun', serif;
-  font-size: 13px;
-  font-weight: bold;
-  cursor: pointer;
-  padding: 5px 10px;
-  transition: color 0.3s ease;
-  box-sizing: border-box;
-}
-
-.theme-button-active {
-  border-bottom: 1px solid rgba(128, 128, 128, 0.3);
-}
-
-.theme-menu {
+.theme-thumb {
   position: absolute;
-  top: 100%;
-  right: 0;
-  margin-top: 0;
-  background-color: transparent;
-  border: none;
-  min-width: 100%;
-  max-height: 0;
-  overflow: hidden;
-  transition: max-height 0.3s ease-out;
+  top: 3px;
+  left: 3px;
+  width: 34px;
+  height: 28px;
+  border-radius: 14px;
+  background-color: var(--theme-surface);
+  border: 1px solid rgba(95, 205, 152, 0.55);
+  box-shadow: 0 0 10px rgba(95, 205, 152, 0.3);
+  transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
   pointer-events: none;
-  text-align: right;
 }
 
-.theme-menu-open {
-  max-height: 200px;
-  transition: max-height 0.3s ease-in;
-  pointer-events: auto;
+.theme-thumb-light {
+  transform: translateX(38px);
+  border-color: rgba(3, 220, 108, 0.65);
+  box-shadow: 0 0 10px rgba(3, 220, 108, 0.35);
 }
 
-.theme-item {
-  padding: 8px 12px;
-  color: #fff;
-  font-family: 'Orbitron', 'Rajdhani', '宋体', 'SimSun', serif;
-  font-size: 13px;
-  font-weight: bold;
-  cursor: pointer;
-  transition: background-color 0.3s ease, color 0.3s ease;
-  background-color: transparent;
-  text-align: right;
-  margin-left: 0;
-  width: 100%;
-  box-sizing: border-box;
+.theme-option {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  height: 100%;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
+  justify-content: center;
+  padding: 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--theme-textMuted);
+  transition: color 0.3s ease;
 }
 
-.theme-item:hover {
-  background-color: rgba(128, 128, 128, 0.2);
+.theme-option svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+  fill: currentColor;
 }
 
-.theme-item-icon {
-  position: relative;
-  width: 12px;
-  height: 12px;
-  flex-shrink: 0;
+.theme-option:hover {
+  color: var(--theme-secondary);
 }
 
-.theme-item-icon::before {
-  content: '';
-  position: absolute;
-  top: 1px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 0;
-  height: 0;
-  border-left: 6px solid transparent;
-  border-right: 6px solid transparent;
-  border-bottom: 10px solid;
-  transition: border-bottom-color 0.3s ease;
+.theme-option-dark.active {
+  color: #5fcd98;
+  filter: drop-shadow(0 0 4px rgba(95, 205, 152, 0.5));
 }
 
-.theme-item-inner-icon {
-  position: absolute;
-  top: 4px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 1;
-  width: 0;
-  height: 0;
-  border-left: 3px solid transparent;
-  border-right: 3px solid transparent;
-  border-bottom: 5px solid #000;
-  transition: border-bottom-color 0.3s ease;
+.theme-option-light.active {
+  color: #03dc6c;
+  filter: drop-shadow(0 0 4px rgba(3, 220, 108, 0.5));
 }
 </style>

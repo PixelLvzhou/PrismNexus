@@ -2,42 +2,79 @@
   <div class="min-h-screen">
     <main class="transition-container">
       <Transition name="fade-slide" mode="out-in">
-        <router-view :key="$route.fullPath" />
+        <router-view :key="$route.matched[0]?.name || $route.name" />
       </Transition>
     </main>
   </div>
 </template>
 
 <script setup lang="ts">
-import { watch, onMounted } from 'vue';
-import { useTheme } from './composables/useTheme';
+import { watch, onMounted, onUnmounted } from 'vue';
+import { useTheme, type ThemeColors } from './composables/useTheme';
 import { useUserStore } from './composables/useUserStore';
+import request from './utils/request';
 
 const { themeColors, currentTheme } = useTheme();
 const { initUserInfo } = useUserStore();
 
-// 更新CSS变量
-const updateCssVariables = () => {
-  const root = document.documentElement;
-  root.style.setProperty('--theme-primary', themeColors.value.primary);
-  root.style.setProperty('--theme-darker-primary', themeColors.value.darkerPrimary);
-  root.style.setProperty('--theme-secondary', themeColors.value.secondary);
-  root.style.setProperty('--theme-background', themeColors.value.background);
-  root.style.setProperty('--theme-text', themeColors.value.text);
-  root.style.setProperty('--theme-button-text', themeColors.value.buttonText);
-  root.style.setProperty('--theme-grid-color', themeColors.value.gridColor);
-  
-  // 同时更新背景色
-  root.style.backgroundColor = themeColors.value.background;
+const VAR_MAP: Record<Exclude<keyof ThemeColors, 'scheme'>, string> = {
+  primary: '--theme-primary',
+  primaryText: '--theme-primary-text',
+  darkerPrimary: '--theme-darker-primary',
+  secondary: '--theme-secondary',
+  background: '--theme-background',
+  surface: '--theme-surface',
+  surfaceMuted: '--theme-surface-muted',
+  surfaceGlass: '--theme-surface-glass',
+  text: '--theme-text',
+  textMuted: '--theme-text-muted',
+  border: '--theme-border',
+  hover: '--theme-hover',
+  overlay: '--theme-overlay',
+  shadow: '--theme-shadow',
+  glow: '--theme-glow',
+  primarySoft: '--theme-primary-soft',
+  gridColor: '--theme-grid-color',
+  particleBase: '--theme-particle',
+  buttonText: '--theme-button-text',
 };
 
-// 初始化和监听主题变化
+const updateCssVariables = () => {
+  const colors = themeColors.value;
+  const root = document.documentElement;
+
+  (Object.keys(VAR_MAP) as Array<keyof typeof VAR_MAP>).forEach((key) => {
+    root.style.setProperty(VAR_MAP[key], colors[key]);
+  });
+
+  root.dataset.theme = colors.scheme;
+  root.style.colorScheme = colors.scheme;
+  root.style.backgroundColor = colors.background;
+};
+
+let sessionCheckTimer: ReturnType<typeof setInterval> | null = null;
+
 onMounted(async () => {
-  updateCssVariables();
-  // 如果有token，初始化用户信息
   const token = localStorage.getItem('token');
   if (token) {
     await initUserInfo();
+
+    // 定期校验会话，账号在其他设备登录时可及时被踢下线
+    sessionCheckTimer = setInterval(async () => {
+      if (!localStorage.getItem('token')) return;
+      try {
+        await request('/api/auth/me', { method: 'GET' });
+      } catch {
+        // 401 已由请求拦截器统一处理（清理 token 并跳转登录页）
+      }
+    }, 30 * 1000);
+  }
+});
+
+onUnmounted(() => {
+  if (sessionCheckTimer) {
+    clearInterval(sessionCheckTimer);
+    sessionCheckTimer = null;
   }
 });
 
@@ -59,7 +96,8 @@ html, body {
     Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-color: #0a0a0f;
+  background-color: var(--theme-background);
+  color: var(--theme-text);
 }
 
 .fade-slide-enter-active,

@@ -1,17 +1,33 @@
 import router from '@/router';
 import { useUserStore } from '@/composables/useUserStore';
 
-const BASE_URL = 'http://localhost:3000';
-
 let isRedirecting = false;
 
-const handleAuthFailure = () => {
+const AUTH_NOTICE_KEY = 'auth_notice';
+
+// 根据后端返回的错误码生成登录页提示
+const getAuthFailureMessage = (data: any, status: number): string | null => {
+  const code = data && typeof data === 'object' ? data.code : undefined;
+
+  if (code === 'SESSION_REPLACED') return '您的账号已在其他设备登录，当前会话已失效';
+  if (code === 'SESSION_EXPIRED') return '登录状态已失效，请重新登录';
+  if (code === 'ACCOUNT_DISABLED') return '账号已被封禁，请联系作者进行解封';
+  if (status === 401) return '登录状态已失效，请重新登录';
+  return null;
+};
+
+export const handleAuthFailure = (message?: string | null) => {
   if (isRedirecting) return;
   isRedirecting = true;
 
   const { resetUserInfo } = useUserStore();
   localStorage.removeItem('token');
   resetUserInfo();
+
+  // 登录页读取并展示该提示
+  if (message) {
+    sessionStorage.setItem(AUTH_NOTICE_KEY, message);
+  }
 
   if (router.currentRoute.value.path !== '/login') {
     router.push('/login');
@@ -64,7 +80,7 @@ export const request = async <T = any>(
     }
   }
 
-  const fullUrl = url.startsWith('http') ? url : `${BASE_URL}${url}`;
+  const fullUrl = url;
 
   const response = await fetch(fullUrl, {
     method,
@@ -84,7 +100,7 @@ export const request = async <T = any>(
     const errorMessage = typeof data === 'string' ? data : (data?.error || data?.message || `请求失败 (${response.status})`);
 
     if (auth && isTokenInvalidError(response.status, errorMessage)) {
-      handleAuthFailure();
+      handleAuthFailure(getAuthFailureMessage(data, response.status));
     }
 
     throw new Error(errorMessage);

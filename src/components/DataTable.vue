@@ -263,7 +263,7 @@ defineExpose({
 .search-box {
   display: flex;
   align-items: center;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--theme-surface-muted);
   border: 1px solid v-bind('themeColors.primary');
   border-radius: 0;
   padding: 8px 16px;
@@ -272,7 +272,7 @@ defineExpose({
 }
 
 .search-box:focus-within {
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--theme-hover);
   border-color: v-bind('themeColors.primary');
 }
 
@@ -288,7 +288,7 @@ defineExpose({
   background: transparent;
   border: none;
   outline: none;
-  color: v-bind('themeColors.primary');
+  color: v-bind('themeColors.primaryText');
   font-size: 14px;
   font-family: 'Rajdhani', sans-serif;
 }
@@ -314,7 +314,7 @@ defineExpose({
 }
 
 .search-clear:hover {
-  color: v-bind('themeColors.primary');
+  color: v-bind('themeColors.primaryText');
 }
 
 .search-clear svg {
@@ -325,7 +325,7 @@ defineExpose({
 .empty-state {
   text-align: center;
   padding: 60px 20px;
-  color: #888888;
+  color: var(--theme-text-muted);
   font-size: 16px;
   font-family: 'Rajdhani', sans-serif;
 }
@@ -334,7 +334,7 @@ defineExpose({
   display: grid;
   padding: 15px 20px;
   font-weight: 600;
-  color: v-bind('themeColors.primary');
+  color: v-bind('themeColors.primaryText');
   text-align: left;
   position: relative;
 }
@@ -374,17 +374,17 @@ defineExpose({
 }
 
 .table-row:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--theme-hover);
 }
 
 .table-row:hover .table-item {
-  color: #0cda85;
+  color: var(--theme-primary-text);
 }
 
 .table-row:hover :deep(.account-item),
 .table-row:hover :deep(.nav-item),
 .table-row:hover :deep(.application-item) {
-  color: #0cda85;
+  color: var(--theme-primary-text);
 }
 
 .table-item {
@@ -429,7 +429,7 @@ defineExpose({
 }
 
 .pagination-btn:hover:not(:disabled) {
-  color: v-bind('themeColors.primary');
+  color: v-bind('themeColors.primaryText');
   transform: scale(1.2);
 }
 
@@ -458,11 +458,11 @@ defineExpose({
 }
 
 .pagination-number:hover {
-  color: v-bind('themeColors.primary');
+  color: v-bind('themeColors.primaryText');
 }
 
 .pagination-number.active {
-  color: v-bind('themeColors.primary');
+  color: v-bind('themeColors.primaryText');
   text-decoration: underline;
 }
 
