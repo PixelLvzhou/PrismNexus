@@ -16,7 +16,7 @@
     <div v-if="chatError" class="error-banner">{{ chatError }}</div>
 
     <div class="conv-scroll">
-      <div v-if="conversationsLoading" class="list-empty">加载中...</div>
+      <div v-if="conversationsLoading" class="list-empty"><Loader /></div>
 
       <button
         v-for="conversation in filteredConversations"
@@ -30,12 +30,12 @@
           v-if="conversation.type === 'group'"
           :name="conversation.title"
           :avatar-url="conversation.avatarUrl"
-          :size="44"
+          :size="50"
         />
         <ChatAvatar
           v-else-if="conversation.peer"
           :user="conversation.peer"
-          :size="44"
+          :size="50"
           show-status
         />
 
@@ -76,6 +76,7 @@ import ChatGroupAvatar from './ChatGroupAvatar.vue';
 import ChatContextMenu, { type ContextMenuItem } from './ChatContextMenu.vue';
 import { useChatStore, type ChatConversation } from '@/composables/useChatStore';
 import { formatListTime } from '@/utils/chatTime';
+import Loader from '@/components/Loader.vue';
 
 const {
   searchQuery,
@@ -84,6 +85,7 @@ const {
   conversationsLoading,
   chatError,
   selectConversation,
+  hideConversation,
   deleteConversation,
 } = useChatStore();
 
@@ -92,6 +94,7 @@ const menuX = ref(0);
 const menuY = ref(0);
 const menuConversation = ref<ChatConversation | null>(null);
 const menuItems: ContextMenuItem[] = [
+  { key: 'hide', label: '隐藏当前会话' },
   { key: 'delete', label: '删除当前会话', danger: true },
 ];
 
@@ -103,7 +106,10 @@ const openContextMenu = (event: MouseEvent, conversation: ChatConversation) => {
 };
 
 const handleMenuSelect = async (key: string) => {
-  if (key === 'delete' && menuConversation.value) {
+  if (!menuConversation.value) return;
+  if (key === 'hide') {
+    await hideConversation(menuConversation.value.id);
+  } else if (key === 'delete') {
     await deleteConversation(menuConversation.value.id);
   }
 };
@@ -121,7 +127,7 @@ const lastPreview = (conversation: ChatConversation) => {
 .list-panel {
   display: flex;
   flex-direction: column;
-  width: 340px;
+  width: 368px;
   flex-shrink: 0;
   min-height: 0;
   background: var(--chat-list-bg);
@@ -132,10 +138,10 @@ const lastPreview = (conversation: ChatConversation) => {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 8px;
-  height: 36px;
-  margin: 12px;
-  padding: 0 12px;
+  gap: 10px;
+  height: 40px;
+  margin: 14px;
+  padding: 0 14px;
   flex-shrink: 0;
   border: 1px solid var(--chat-search-border);
   border-radius: 6px;
@@ -143,8 +149,8 @@ const lastPreview = (conversation: ChatConversation) => {
 }
 
 .search-icon {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   fill: var(--theme-text-muted);
   flex-shrink: 0;
 }
@@ -152,13 +158,13 @@ const lastPreview = (conversation: ChatConversation) => {
 .list-search input {
   flex: 1;
   min-width: 0;
-  height: 32px;
+  height: 36px;
   padding: 0 8px;
   border: none;
   background: transparent;
   color: var(--theme-text);
   font-family: inherit;
-  font-size: 14px;
+  font-size: 15px;
   outline: none;
 }
 
@@ -167,12 +173,12 @@ const lastPreview = (conversation: ChatConversation) => {
 }
 
 .clear-btn {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   border: none;
   background: transparent;
   color: var(--theme-text-muted);
-  font-size: 18px;
+  font-size: 20px;
   line-height: 1;
   cursor: pointer;
 }
@@ -187,7 +193,7 @@ const lastPreview = (conversation: ChatConversation) => {
   background: rgba(239, 68, 68, 0.12);
   border-bottom: 1px solid rgba(239, 68, 68, 0.3);
   color: #ef4444;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .conv-scroll {
@@ -208,9 +214,9 @@ const lastPreview = (conversation: ChatConversation) => {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   width: 100%;
-  padding: 12px 16px;
+  padding: 14px 16px;
   border: none;
   border-bottom: 1px solid var(--chat-divider);
   background: transparent;
@@ -232,8 +238,8 @@ const lastPreview = (conversation: ChatConversation) => {
   content: '';
   position: absolute;
   left: 0;
-  top: 12px;
-  bottom: 12px;
+  top: 14px;
+  bottom: 14px;
   width: 2px;
   background: var(--theme-primary);
 }
@@ -256,7 +262,7 @@ const lastPreview = (conversation: ChatConversation) => {
 
 .conv-name {
   color: var(--theme-text);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -265,13 +271,13 @@ const lastPreview = (conversation: ChatConversation) => {
 
 .conv-time {
   color: var(--theme-text-muted);
-  font-size: 11px;
+  font-size: 12px;
   flex-shrink: 0;
 }
 
 .conv-last {
   color: var(--theme-text-muted);
-  font-size: 12px;
+  font-size: 13px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -281,13 +287,13 @@ const lastPreview = (conversation: ChatConversation) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
-  border-radius: 9px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
   background: #ef4444;
   color: #fff;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   flex-shrink: 0;
 }
@@ -295,7 +301,7 @@ const lastPreview = (conversation: ChatConversation) => {
 .list-empty {
   padding: 40px 16px;
   color: var(--theme-text-muted);
-  font-size: 13px;
+  font-size: 14px;
   text-align: center;
 }
 </style>

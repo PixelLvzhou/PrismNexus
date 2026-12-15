@@ -6,7 +6,10 @@
     </div>
 
     <div class="activity-body">
-      <div class="activity-list" v-if="records.length > 0">
+      <div class="activity-empty" v-if="loading">
+        <Loader />
+      </div>
+      <div class="activity-list" v-else-if="records.length > 0">
         <div class="activity-item" v-for="record in records" :key="record.id">
           <div class="user-info">
             <div class="avatar-wrapper">
@@ -36,6 +39,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import { getActivityRecords, type ActivityRecord } from '@/api/activity';
+import Loader from '@/components/Loader.vue';
 
 const records = ref<ActivityRecord[]>([]);
 const loading = ref(false);

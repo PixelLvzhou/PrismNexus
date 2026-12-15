@@ -29,7 +29,7 @@
                     v-for="friend in group.users"
                     :key="friend.id"
                     class="candidate-item"
-                    @click="toggle(friend.id)"
+                    @click="toggle(friend)"
                   >
                     <span class="select-dot" :class="{ checked: selectedIds.includes(friend.id) }">
                       <svg v-if="selectedIds.includes(friend.id)" viewBox="0 0 24 24" aria-hidden="true">
@@ -41,6 +41,26 @@
                   </button>
                 </div>
               </template>
+
+              <template v-if="searchedColleagues.length > 0 || candidateLoading">
+                <div class="section-label">搜索到的同事</div>
+                <div v-if="candidateLoading" class="pane-empty"><Loader text="搜索中..." /></div>
+                <button
+                  v-for="person in searchedColleagues"
+                  :key="person.id"
+                  class="candidate-item"
+                  @click="toggle(person)"
+                >
+                  <span class="select-dot" :class="{ checked: selectedIds.includes(person.id) }">
+                    <svg v-if="selectedIds.includes(person.id)" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M9.55 17.3 5.2 12.95l1.4-1.4 2.95 2.95 7.85-7.85 1.4 1.4z" />
+                    </svg>
+                  </span>
+                  <ChatAvatar :user="person" :size="38" show-status />
+                  <span class="candidate-name">{{ person.username }}</span>
+                  <span class="member-tag">非好友</span>
+                </button>
+              </template>
             </template>
 
             <template v-else>
@@ -49,7 +69,7 @@
                 v-for="member in memberCandidates"
                 :key="member.id"
                 class="candidate-item"
-                @click="toggle(member.id)"
+                @click="toggle(member)"
               >
                 <span class="select-dot" :class="{ checked: selectedIds.includes(member.id) }">
                   <svg v-if="selectedIds.includes(member.id)" viewBox="0 0 24 24" aria-hidden="true">
@@ -104,6 +124,7 @@ import ChatAvatar from './ChatAvatar.vue';
 import type { ChatGroupMember } from '@/api/chat';
 import { groupByInitial } from '@/utils/contactLetter';
 import { useChatStore, type ChatUser } from '@/composables/useChatStore';
+import Loader from '@/components/Loader.vue';
 
 const props = defineProps<{
   visible: boolean;
@@ -124,12 +145,18 @@ const {
   inviteMembers,
   removeGroupMemberChat,
   chatError,
+  candidateUsers,
+  candidateLoading,
+  searchCandidates,
+  clearCandidates,
 } = useChatStore();
 
 const keyword = ref('');
 const selectedIds = ref<number[]>([]);
+const pickedUsers = ref<Record<number, ChatUser>>({});
 const busy = ref(false);
 const contactsOpen = ref(true);
+let searchTimer: ReturnType<typeof setTimeout> | undefined;
 
 const toChatUser = (member: ChatGroupMember): ChatUser => ({
   id: member.id,
@@ -162,8 +189,32 @@ const memberCandidates = computed<ChatUser[]>(() => {
 const userMap = computed(() => {
   const map = new Map<number, ChatUser>();
   contacts.value.forEach(friend => map.set(friend.id, friend));
+  Object.values(pickedUsers.value).forEach(user => map.set(user.id, user));
   props.members.forEach(member => map.set(member.id, toChatUser(member)));
   return map;
+});
+
+/** 搜索结果中尚未入群、也不是当前用户的同事 */
+const searchedColleagues = computed(() =>
+  candidateUsers.value.filter(
+    user =>
+      !memberIds.value.has(user.id) &&
+      !contacts.value.some(item => item.id === user.id) &&
+      user.id !== props.currentUserId
+  )
+);
+
+// 免好友邀请：输入关键词时远程搜索同事
+watch(keyword, (value) => {
+  if (searchTimer) clearTimeout(searchTimer);
+  const query = value.trim();
+  if (!query) {
+    clearCandidates();
+    return;
+  }
+  searchTimer = setTimeout(() => {
+    void searchCandidates(query);
+  }, 250);
 });
 
 const selectedUsers = computed(() =>
@@ -178,18 +229,24 @@ watch(
     if (visible) {
       keyword.value = '';
       selectedIds.value = [];
+      pickedUsers.value = {};
       busy.value = false;
       contactsOpen.value = true;
+      clearCandidates();
     }
   }
 );
 
-const toggle = (userId: number) => {
+const toggle = (user: ChatUser) => {
+  const userId = user.id;
   if (selectedIds.value.includes(userId)) {
     selectedIds.value = selectedIds.value.filter(id => id !== userId);
-  } else {
-    selectedIds.value = [...selectedIds.value, userId];
+    return;
   }
+  if (!contacts.value.some(item => item.id === userId)) {
+    pickedUsers.value = { ...pickedUsers.value, [userId]: user };
+  }
+  selectedIds.value = [...selectedIds.value, userId];
 };
 
 const close = () => {
@@ -370,8 +427,8 @@ const confirm = async () => {
 }
 
 .select-dot.checked {
-  border-color: #00c375;
-  background: #00c375;
+  border-color: var(--theme-primary);
+  background: var(--theme-primary);
 }
 
 .select-dot svg {
@@ -393,6 +450,22 @@ const confirm = async () => {
   color: var(--theme-text-muted);
   font-size: 12px;
   text-align: center;
+}
+
+.section-label {
+  padding: 10px 16px 4px;
+  color: var(--theme-text-muted);
+  font-size: 11.5px;
+  letter-spacing: 0.4px;
+}
+
+.member-tag {
+  margin-left: auto;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--theme-primary-soft);
+  color: var(--theme-primary-text);
+  font-size: 10.5px;
 }
 
 .pane-right {
@@ -493,7 +566,7 @@ const confirm = async () => {
 }
 
 .confirm-btn {
-  background: #00c375;
+  background: var(--theme-primary);
   color: #fff;
 }
 

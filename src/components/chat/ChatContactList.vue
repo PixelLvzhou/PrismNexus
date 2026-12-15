@@ -51,9 +51,9 @@
       </button>
 
       <div v-if="showRequests" class="request-list">
-        <div v-if="requestsLoading" class="list-empty">加载中...</div>
+        <div v-if="requestsLoading" class="list-empty"><Loader /></div>
         <div v-for="request in recentRequests" :key="request.id" class="request-item">
-          <ChatAvatar :user="request.user" :size="36" />
+          <ChatAvatar :user="request.user" :size="42" />
           <div class="request-main">
             <div class="request-top">
               <span class="request-name">{{ request.user.username }}</span>
@@ -80,7 +80,7 @@
       </button>
 
       <template v-if="friendsOpen">
-        <div v-if="friendsLoading" class="list-empty">加载中...</div>
+        <div v-if="friendsLoading" class="list-empty"><Loader /></div>
         <template v-else>
           <div v-for="group in friendGroups" :key="group.letter" class="letter-group">
             <div class="letter-head">{{ group.letter }}</div>
@@ -95,7 +95,7 @@
               @keydown.enter="selectFriendContact(friend.id)"
               @contextmenu.prevent="openContactMenu($event, friend)"
             >
-              <ChatAvatar :user="friend" :size="40" show-status />
+              <ChatAvatar :user="friend" :size="48" show-status />
               <span class="contact-name">{{ friend.remark || friend.username }}</span>
               <span :class="['contact-status', { online: friend.online }]">{{ friend.online ? '在线' : '离线' }}</span>
               <button class="remove-btn" title="删除好友" @click.stop="askRemove(friend)">×</button>
@@ -129,7 +129,7 @@
             @keydown.enter="selectGroupContact(group.id)"
             @contextmenu.prevent="openGroupMenu($event, group)"
           >
-            <ChatGroupAvatar :name="group.title" :avatar-url="group.avatarUrl" :size="40" />
+            <ChatGroupAvatar :name="group.title" :avatar-url="group.avatarUrl" :size="48" />
             <span class="contact-name">{{ group.title }}</span>
             <span class="contact-status">{{ group.memberCount }} 人</span>
           </div>
@@ -148,6 +148,7 @@
     <ConfirmDialog
       v-model:visible="showRemoveConfirm"
       :title="removeMessage"
+      :loading="confirmBusy"
       confirm-text="确定"
       cancel-text="取消"
       @confirm="confirmRemove"
@@ -156,6 +157,7 @@
     <ConfirmDialog
       v-model:visible="showLeaveConfirm"
       :title="leaveMessage"
+      :loading="confirmBusy"
       checkbox-label="清空聊天记录"
       confirm-text="确定"
       cancel-text="取消"
@@ -182,6 +184,7 @@ import GroupCreateDialog from './GroupCreateDialog.vue';
 import ConfirmDialog from './ConfirmDialog.vue';
 import ChatContextMenu, { type ContextMenuItem } from './ChatContextMenu.vue';
 import { groupByInitial } from '@/utils/contactLetter';
+import Loader from '@/components/Loader.vue';
 import {
   useChatStore,
   type ChatConversation,
@@ -220,6 +223,7 @@ const showRemoveConfirm = ref(false);
 const pendingRemoveFriend = ref<ChatUser | null>(null);
 const showLeaveConfirm = ref(false);
 const pendingLeaveGroup = ref<ChatConversation | null>(null);
+const confirmBusy = ref(false);
 
 const menuVisible = ref(false);
 const menuX = ref(0);
@@ -303,7 +307,12 @@ const isWithinWeek = (iso: string) => {
 };
 
 // 新的朋友仅展示最近一周的记录（更早的申请仍保留在服务端，等待对方处理）
-const recentRequests = computed(() => friendRequests.value.filter(item => isWithinWeek(item.createdAt)));
+// 仅展示待处理的申请，已同意/已拒绝/已添加的历史记录不再占位
+const recentRequests = computed(() =>
+  friendRequests.value.filter(
+    item => item.status === 'pending' && isWithinWeek(item.createdAt)
+  )
+);
 
 const visiblePendingCount = computed(
   () => recentRequests.value.filter(item => item.direction === 'incoming' && item.status === 'pending').length
@@ -318,21 +327,31 @@ const askRemove = (friend: ChatUser) => {
 
 const confirmRemove = async () => {
   const friend = pendingRemoveFriend.value;
-  pendingRemoveFriend.value = null;
-  if (friend) {
+  if (!friend || confirmBusy.value) return;
+  confirmBusy.value = true;
+  try {
     await removeFriend(friend.id);
+  } finally {
+    confirmBusy.value = false;
+    pendingRemoveFriend.value = null;
+    showRemoveConfirm.value = false;
   }
 };
 
 const confirmLeaveGroup = async (checked: boolean) => {
   const group = pendingLeaveGroup.value;
-  pendingLeaveGroup.value = null;
-  if (!group) return;
-
-  if (checked) {
-    await clearChatHistory(group.id);
+  if (!group || confirmBusy.value) return;
+  confirmBusy.value = true;
+  try {
+    if (checked) {
+      await clearChatHistory(group.id);
+    }
+    await leaveGroupChat(group.id);
+  } finally {
+    confirmBusy.value = false;
+    pendingLeaveGroup.value = null;
+    showLeaveConfirm.value = false;
   }
-  await leaveGroupChat(group.id);
 };
 
 const getStatusText = (request: FriendRequest) => {
@@ -352,7 +371,7 @@ const getStatusText = (request: FriendRequest) => {
 .list-panel {
   display: flex;
   flex-direction: column;
-  width: 340px;
+  width: 368px;
   flex-shrink: 0;
   min-height: 0;
   background: var(--chat-list-bg);
@@ -363,10 +382,10 @@ const getStatusText = (request: FriendRequest) => {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 8px;
-  height: 36px;
-  margin: 12px;
-  padding: 0 12px;
+  gap: 10px;
+  height: 40px;
+  margin: 14px;
+  padding: 0 14px;
   flex-shrink: 0;
   border: 1px solid var(--chat-search-border);
   border-radius: 6px;
@@ -374,8 +393,8 @@ const getStatusText = (request: FriendRequest) => {
 }
 
 .search-icon {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   fill: var(--theme-text-muted);
   flex-shrink: 0;
 }
@@ -383,13 +402,13 @@ const getStatusText = (request: FriendRequest) => {
 .list-search input {
   flex: 1;
   min-width: 0;
-  height: 32px;
+  height: 36px;
   padding: 0 8px;
   border: none;
   background: transparent;
   color: var(--theme-text);
   font-family: inherit;
-  font-size: 14px;
+  font-size: 15px;
   outline: none;
 }
 
@@ -398,12 +417,12 @@ const getStatusText = (request: FriendRequest) => {
 }
 
 .clear-btn {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   border: none;
   background: transparent;
   color: var(--theme-text-muted);
-  font-size: 18px;
+  font-size: 20px;
   line-height: 1;
   cursor: pointer;
 }
@@ -418,7 +437,7 @@ const getStatusText = (request: FriendRequest) => {
   background: rgba(239, 68, 68, 0.12);
   border-bottom: 1px solid rgba(239, 68, 68, 0.3);
   color: #ef4444;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .contact-scroll {
@@ -439,12 +458,12 @@ const getStatusText = (request: FriendRequest) => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 16px 8px;
+  padding: 16px 16px 8px;
 }
 
 .section-title {
   color: var(--theme-text-muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 2px;
 }
@@ -466,7 +485,7 @@ const getStatusText = (request: FriendRequest) => {
   background: transparent;
   color: var(--theme-text);
   font-family: inherit;
-  font-size: 12px;
+  font-size: 13px;
   cursor: pointer;
   transition: background 0.2s ease, color 0.2s ease;
 }
@@ -479,8 +498,8 @@ const getStatusText = (request: FriendRequest) => {
 
 .add-friend-btn svg,
 .group-btn svg {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   flex-shrink: 0;
   fill: currentColor;
 }
@@ -488,9 +507,9 @@ const getStatusText = (request: FriendRequest) => {
 .contact-entry {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   width: 100%;
-  padding: 10px 16px;
+  padding: 12px 16px;
   border: none;
   background: transparent;
   color: inherit;
@@ -507,16 +526,16 @@ const getStatusText = (request: FriendRequest) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   flex-shrink: 0;
   background: var(--theme-primary-soft);
   color: var(--theme-primary-text);
 }
 
 .entry-icon svg {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   fill: currentColor;
 }
 
@@ -530,32 +549,32 @@ const getStatusText = (request: FriendRequest) => {
 
 .entry-name {
   color: var(--theme-text);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
 }
 
 .entry-sub {
   color: var(--theme-text-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .entry-badge {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
-  border-radius: 9px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
   background: var(--theme-primary);
   color: var(--theme-button-text);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
 }
 
 .entry-arrow {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   fill: var(--theme-text-muted);
   transition: transform 0.2s ease;
 }
@@ -595,20 +614,20 @@ const getStatusText = (request: FriendRequest) => {
 
 .request-name {
   color: var(--theme-text);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
 }
 
 .request-status {
   color: var(--theme-text-muted);
-  font-size: 11px;
+  font-size: 12px;
   flex-shrink: 0;
 }
 
 .request-message {
   margin: 4px 0 0;
   color: var(--theme-text-muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -624,7 +643,7 @@ const getStatusText = (request: FriendRequest) => {
   border: 1px solid var(--theme-border);
   background: transparent;
   font-family: inherit;
-  font-size: 11px;
+  font-size: 12px;
   cursor: pointer;
   transition: background 0.2s ease;
 }
@@ -652,7 +671,7 @@ const getStatusText = (request: FriendRequest) => {
   align-items: center;
   gap: 6px;
   width: 100%;
-  padding: 14px 16px 6px;
+  padding: 16px 16px 6px;
   border: none;
   background: transparent;
   color: var(--theme-text-muted);
@@ -667,8 +686,8 @@ const getStatusText = (request: FriendRequest) => {
 }
 
 .toggle-arrow {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   flex-shrink: 0;
   fill: currentColor;
   transition: transform 0.2s ease;
@@ -680,19 +699,19 @@ const getStatusText = (request: FriendRequest) => {
 
 .toggle-title {
   flex: 1;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: 1px;
 }
 
 .toggle-count {
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .letter-head {
   padding: 8px 16px 4px;
   color: var(--theme-text-muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 1px;
 }
@@ -700,9 +719,9 @@ const getStatusText = (request: FriendRequest) => {
 .contact-item {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   width: 100%;
-  padding: 9px 16px;
+  padding: 11px 16px;
   border: none;
   border-bottom: 1px solid var(--chat-divider);
   background: transparent;
@@ -733,7 +752,7 @@ const getStatusText = (request: FriendRequest) => {
   flex: 1;
   min-width: 0;
   color: var(--theme-text);
-  font-size: 14px;
+  font-size: 16px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -741,7 +760,7 @@ const getStatusText = (request: FriendRequest) => {
 
 .contact-status {
   color: var(--theme-text-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .contact-status.online {
@@ -749,13 +768,13 @@ const getStatusText = (request: FriendRequest) => {
 }
 
 .remove-btn {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   padding: 0;
   border: none;
   background: transparent;
   color: var(--theme-text-muted);
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1;
   cursor: pointer;
   opacity: 0;
@@ -774,7 +793,7 @@ const getStatusText = (request: FriendRequest) => {
 .list-empty {
   padding: 40px 16px;
   color: var(--theme-text-muted);
-  font-size: 13px;
+  font-size: 14px;
   text-align: center;
 }
 </style>

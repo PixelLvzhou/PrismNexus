@@ -44,7 +44,7 @@
             </button>
             <template v-if="contactsOpen">
               <div v-if="groupedFriends.length === 0" class="section-empty">
-                {{ contacts.length === 0 ? '暂无好友，请先添加好友' : '没有匹配的好友' }}
+                {{ contacts.length === 0 ? '暂无好友，可直接搜索同事' : '没有匹配的好友' }}
               </div>
 
               <div v-for="group in groupedFriends" :key="group.letter" class="letter-group">
@@ -53,7 +53,7 @@
                   v-for="friend in group.users"
                   :key="friend.id"
                   class="member-item"
-                  @click="toggle(friend.id)"
+                  @click="toggle(friend)"
                 >
                   <span class="select-dot" :class="{ checked: selectedIds.includes(friend.id) }">
                     <svg v-if="selectedIds.includes(friend.id)" viewBox="0 0 24 24" aria-hidden="true">
@@ -64,6 +64,26 @@
                   <span class="member-name">{{ friend.username }}</span>
                 </button>
               </div>
+            </template>
+
+            <template v-if="searchedColleagues.length > 0 || candidateLoading">
+              <div class="section-label">搜索到的同事</div>
+              <div v-if="candidateLoading" class="section-empty"><Loader text="搜索中..." /></div>
+              <button
+                v-for="person in searchedColleagues"
+                :key="person.id"
+                class="member-item"
+                @click="toggle(person)"
+              >
+                <span class="select-dot" :class="{ checked: selectedIds.includes(person.id) }">
+                  <svg v-if="selectedIds.includes(person.id)" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M9.55 17.3 5.2 12.95l1.4-1.4 2.95 2.95 7.85-7.85 1.4 1.4z" />
+                  </svg>
+                </span>
+                <ChatAvatar :user="person" :size="38" show-status />
+                <span class="member-name">{{ person.username }}</span>
+                <span class="member-tag">非好友</span>
+              </button>
             </template>
           </div>
         </section>
@@ -84,14 +104,14 @@
 
             <div class="selected-title">已选择 {{ selectedIds.length }} 人</div>
 
-            <div v-if="selectedFriends.length > 0" class="selected-list">
-              <div v-for="friend in selectedFriends" :key="friend.id" class="selected-item">
+            <div v-if="selectedUsers.length > 0" class="selected-list">
+              <div v-for="friend in selectedUsers" :key="friend.id" class="selected-item">
                 <ChatAvatar :user="friend" :size="32" />
                 <span class="selected-name">{{ friend.username }}</span>
-                <button class="remove-btn" title="移除" @click="toggle(friend.id)">×</button>
+                <button class="remove-btn" title="移除" @click="toggle(friend)">×</button>
               </div>
             </div>
-            <div v-else class="pane-empty">从左侧选择好友</div>
+            <div v-else class="pane-empty">从左侧选择成员</div>
           </div>
 
           <div v-if="chatError" class="form-error">{{ chatError }}</div>
@@ -117,7 +137,8 @@ import { computed, ref, watch } from 'vue';
 import ChatAvatar from './ChatAvatar.vue';
 import ChatGroupAvatar from './ChatGroupAvatar.vue';
 import { groupByInitial } from '@/utils/contactLetter';
-import { useChatStore } from '@/composables/useChatStore';
+import { useChatStore, type ChatUser } from '@/composables/useChatStore';
+import Loader from '@/components/Loader.vue';
 
 const props = defineProps<{
   visible: boolean;
@@ -134,14 +155,27 @@ const {
   chatError,
   selectConversation,
   setMode,
+  candidateUsers,
+  candidateLoading,
+  searchCandidates,
+  clearCandidates,
 } = useChatStore();
 
 const keyword = ref('');
 const groupName = ref('');
 const selectedIds = ref<number[]>([]);
+const pickedUsers = ref<Record<number, ChatUser>>({});
 const creating = ref(false);
 const groupsOpen = ref(false);
 const contactsOpen = ref(true);
+let searchTimer: ReturnType<typeof setTimeout> | undefined;
+
+const contactIds = computed(() => new Set(contacts.value.map(item => item.id)));
+
+/** 搜索结果里剔除已成为好友的人，避免重复展示 */
+const searchedColleagues = computed(() =>
+  candidateUsers.value.filter(user => !contactIds.value.has(user.id))
+);
 
 const filteredGroups = computed(() => {
   const query = keyword.value.trim().toLowerCase();
@@ -158,21 +192,38 @@ const filteredFriends = computed(() => {
 
 const groupedFriends = computed(() => groupByInitial(filteredFriends.value));
 
-const selectedFriends = computed(() =>
-  contacts.value.filter(friend => selectedIds.value.includes(friend.id))
+const selectedUsers = computed(() =>
+  selectedIds.value
+    .map(id => pickedUsers.value[id] || contacts.value.find(item => item.id === id))
+    .filter((user): user is ChatUser => !!user)
 );
 
 const canSubmit = computed(
   () => groupName.value.trim().length > 0 && selectedIds.value.length > 0
 );
 
+// 免好友拉群：输入关键词时远程搜索同事，非好友也能直接拉进群
+watch(keyword, (value) => {
+  if (searchTimer) clearTimeout(searchTimer);
+  const query = value.trim();
+  if (!query) {
+    clearCandidates();
+    return;
+  }
+  searchTimer = setTimeout(() => {
+    void searchCandidates(query);
+  }, 250);
+});
+
 watch(() => props.visible, (visible) => {
   if (visible) {
     keyword.value = '';
     groupName.value = '';
     selectedIds.value = [];
+    pickedUsers.value = {};
     groupsOpen.value = false;
     contactsOpen.value = true;
+    clearCandidates();
   }
 });
 
@@ -186,12 +237,17 @@ const enterGroup = (groupId: number) => {
   close();
 };
 
-const toggle = (userId: number) => {
+const toggle = (user: ChatUser) => {
+  const userId = user.id;
   if (selectedIds.value.includes(userId)) {
     selectedIds.value = selectedIds.value.filter(id => id !== userId);
-  } else {
-    selectedIds.value = [...selectedIds.value, userId];
+    return;
   }
+  // 非好友来自搜索结果，缓存用户信息以便已选列表正常展示
+  if (!contacts.value.some(item => item.id === userId)) {
+    pickedUsers.value = { ...pickedUsers.value, [userId]: user };
+  }
+  selectedIds.value = [...selectedIds.value, userId];
 };
 
 const submit = async () => {
@@ -522,6 +578,22 @@ const submit = async () => {
   text-align: center;
 }
 
+.section-label {
+  padding: 10px 16px 4px;
+  color: var(--theme-text-muted);
+  font-size: 11.5px;
+  letter-spacing: 0.4px;
+}
+
+.member-tag {
+  margin-left: auto;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--theme-primary-soft);
+  color: var(--theme-primary-text);
+  font-size: 10.5px;
+}
+
 .form-error {
   padding: 6px 20px;
   color: #ef4444;
@@ -550,7 +622,7 @@ const submit = async () => {
 
 .create-btn {
   border: none;
-  background: #00c375;
+  background: var(--theme-primary);
   color: #fff;
   font-weight: 600;
 }

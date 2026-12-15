@@ -8,7 +8,7 @@
     />
 
     <div class="main-content">
-      <div v-if="loading" class="loading">加载中...</div>
+      <div v-if="loading" class="loading"><Loader text="加载中..." /></div>
       <div v-else-if="error" class="error">{{ error }}</div>
       <div v-else class="profile-container">
         <div class="profile-card">
@@ -49,10 +49,7 @@
               </div>
               
               <div class="avatar-toggle">
-                <label class="toggle-switch">
-                  <input type="checkbox" v-model="isEditMode" />
-                  <span class="toggle-slider"></span>
-                </label>
+                <ToggleSwitch v-model="isEditMode" aria-label="编辑资料" />
               </div>
             </div>
 
@@ -79,6 +76,31 @@
                 <span v-if="formErrors.username" class="error-message">{{ formErrors.username }}</span>
               </div>
               
+              <div class="form-group">
+                <label>绿洲・Handle</label>
+                <div class="form-row">
+                  <div class="form-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                      <circle cx="8" cy="11" r="2"></circle>
+                      <path d="M14 10h4M14 14h4M5 17c0-1.5 1.5-2.5 3-2.5s3 1 3 2.5"></path>
+                    </svg>
+                  </div>
+                  <input 
+                    v-model="formData.account" 
+                    :disabled="!isEditMode"
+                    class="form-input"
+                    :class="{ 'disabled': !isEditMode }"
+                    :maxlength="20"
+                    placeholder="设置绿洲・Handle"
+                    @input="handleAccountInput"
+                    @blur="validateAccount"
+                  />
+                </div>
+                <span v-if="formErrors.account" class="error-message">{{ formErrors.account }}</span>
+                <span v-else class="form-hint">6-20位，字母开头，可包含字母、数字和下划线，每月仅可修改一次</span>
+              </div>
+
               <div class="form-group">
                 <label>邮箱</label>
                 <div class="form-row">
@@ -126,6 +148,7 @@
           <div class="profile-divider"></div>
 
           <div class="edit-section">
+            <span v-if="saveError" class="error-message save-error">{{ saveError }}</span>
             <Transition name="btn-expand">
               <button 
                 v-if="isEditMode"
@@ -160,6 +183,8 @@ import { useTheme } from '@/composables/useTheme';
 import DynamicParticleBackground from '@/components/DynamicParticleBackground.vue';
 import DecorationCanvas from '@/components/DecorationCanvas.vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
+import ToggleSwitch from '@/components/ToggleSwitch.vue';
+import Loader from '@/components/Loader.vue';
 
 const { themeColors } = useTheme();
 
@@ -167,6 +192,8 @@ const router = useRouter();
 
 interface UserInfo {
   username: string;
+  account: string;
+  accountUpdatedMonth: string;
   email: string;
   bio: string;
   avatar: string | null;
@@ -174,8 +201,11 @@ interface UserInfo {
 
 interface FormErrors {
   username: string;
+  account: string;
   bio: string;
 }
+
+const ACCOUNT_REGEX = /^[A-Za-z][A-Za-z0-9_]{5,19}$/;
 
 const loading = ref(true);
 const error = ref('');
@@ -188,6 +218,7 @@ const avatarChanged = ref(false);
 
 const formErrors = reactive<FormErrors>({
   username: '',
+  account: '',
   bio: ''
 });
 
@@ -222,6 +253,24 @@ const validateUsername = () => {
   }
 };
 
+const handleAccountInput = () => {
+  formData.account = formData.account.replace(/[^A-Za-z0-9_]/g, '').slice(0, 20);
+  if (formErrors.account) {
+    formErrors.account = '';
+  }
+};
+
+const validateAccount = () => {
+  const value = formData.account.trim();
+  if (!value) {
+    formErrors.account = '绿洲・Handle不能为空';
+  } else if (!ACCOUNT_REGEX.test(value)) {
+    formErrors.account = '绿洲・Handle需为6-20位，以字母开头，只能包含字母、数字和下划线';
+  } else {
+    formErrors.account = '';
+  }
+};
+
 const handleBioInput = () => {
   if (formData.bio.trim()) {
     formErrors.bio = '';
@@ -238,12 +287,22 @@ const validateBio = () => {
 
 const validateForm = (): boolean => {
   formErrors.username = '';
+  formErrors.account = '';
   formErrors.bio = '';
   
   let isValid = true;
   
   if (!formData.username.trim()) {
     formErrors.username = '账户名称不能为空';
+    isValid = false;
+  }
+
+  const accountValue = formData.account.trim();
+  if (!accountValue) {
+    formErrors.account = '绿洲・Handle不能为空';
+    isValid = false;
+  } else if (!ACCOUNT_REGEX.test(accountValue)) {
+    formErrors.account = '绿洲・Handle需为6-20位，以字母开头，只能包含字母、数字和下划线';
     isValid = false;
   }
   
@@ -263,6 +322,8 @@ const handleSaveClick = () => {
 
 const userInfo = reactive<UserInfo>({
   username: '',
+  account: '',
+  accountUpdatedMonth: '',
   email: '',
   bio: '',
   avatar: null
@@ -270,15 +331,21 @@ const userInfo = reactive<UserInfo>({
 
 const formData = reactive<UserInfo>({
   username: '',
+  account: '',
+  accountUpdatedMonth: '',
   email: '',
   bio: '',
   avatar: null
 });
 
 const hasChanges = ref(false);
+const saveError = ref('');
 
-watch([() => formData.username, () => formData.bio], () => {
-  hasChanges.value = formData.username !== userInfo.username || formData.bio !== userInfo.bio;
+watch([() => formData.username, () => formData.account, () => formData.bio], () => {
+  hasChanges.value =
+    formData.username !== userInfo.username ||
+    formData.account.trim() !== userInfo.account ||
+    formData.bio !== userInfo.bio;
 });
 
 const goBack = () => {
@@ -327,11 +394,15 @@ const fetchUserInfo = async () => {
       const data = await response.json();
       if (data.user) {
         userInfo.username = data.user.username || '';
+        userInfo.account = data.user.account || '';
+        userInfo.accountUpdatedMonth = data.user.accountUpdatedMonth || '';
         userInfo.email = data.user.email || '';
         userInfo.bio = data.user.bio || '';
         userInfo.avatar = data.user.avatar_url || null;
         
         formData.username = userInfo.username;
+        formData.account = userInfo.account;
+        formData.accountUpdatedMonth = userInfo.accountUpdatedMonth;
         formData.email = userInfo.email;
         formData.bio = userInfo.bio;
         formData.avatar = userInfo.avatar;
@@ -351,6 +422,7 @@ const saveChanges = async () => {
   if (!hasChanges.value) return;
 
   isSaving.value = true;
+  saveError.value = '';
   const token = localStorage.getItem('token');
   
   if (!token) {
@@ -359,11 +431,22 @@ const saveChanges = async () => {
     return;
   }
 
+  const nextAccount = formData.account.trim();
+  const accountChanged = nextAccount !== userInfo.account;
+
   try {
-    const updateData: { username?: string; bio?: string; avatar_base64?: string } = {};
+    const updateData: {
+      username?: string;
+      account?: string;
+      bio?: string;
+      avatar_base64?: string;
+    } = {};
     
     if (formData.username !== userInfo.username) {
       updateData.username = formData.username;
+    }
+    if (accountChanged) {
+      updateData.account = nextAccount;
     }
     if (formData.bio !== userInfo.bio) {
       updateData.bio = formData.bio;
@@ -384,16 +467,23 @@ const saveChanges = async () => {
     if (response.ok) {
       userInfo.username = formData.username;
       userInfo.bio = formData.bio;
-      if (avatarChanged.value) {
+      if (avatarChanged.value || accountChanged) {
         await fetchUserInfo();
       }
       avatarChanged.value = false;
       hasChanges.value = false;
       isEditMode.value = false;
     } else {
-      const errData = await response.json();
+      const errData = await response.json().catch(() => ({}));
+      const message = errData.error || '保存失败，请稍后重试';
+      if (accountChanged) {
+        formErrors.account = message;
+      } else {
+        saveError.value = message;
+      }
     }
   } catch (err) {
+    saveError.value = '网络错误，请稍后重试';
   } finally {
     isSaving.value = false;
   }
@@ -625,6 +715,19 @@ onMounted(() => {
   display: block;
 }
 
+.form-hint {
+  color: var(--theme-text-muted);
+  font-size: 11px;
+  font-family: 'Rajdhani', sans-serif;
+  margin-top: 2px;
+  display: block;
+}
+
+.save-error {
+  margin-right: auto;
+  align-self: center;
+}
+
 .profile-divider {
   height: auto;
   background: var(--theme-border);
@@ -635,49 +738,6 @@ onMounted(() => {
   display: flex;
   justify-content: flex-end;
   align-items: center;
-}
-
-.toggle-switch {
-  position: relative;
-  display: inline-block;
-  width: 150px;
-  height: 20px;
-}
-
-.toggle-switch input {
-  opacity: 0;
-  width: 0;
-  height: 0;
-}
-
-.toggle-slider {
-  position: absolute;
-  cursor: pointer;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: var(--theme-surface-muted);
-  transition: 0.3s;
-}
-
-.toggle-slider:before {
-  position: absolute;
-  content: '';
-  height: 20px;
-  width: 75px;
-  left: 0;
-  bottom: 0;
-  background: #fff;
-  transition: 0.3s;
-}
-
-.toggle-switch input:checked + .toggle-slider {
-  background: v-bind('themeColors.primary');
-}
-
-.toggle-switch input:checked + .toggle-slider:before {
-  transform: translateX(75px);
 }
 
 .save-btn {

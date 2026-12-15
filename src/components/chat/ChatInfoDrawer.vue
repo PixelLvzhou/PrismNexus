@@ -21,7 +21,7 @@
             <ChatGroupAvatar
               :name="conversation.title"
               :avatar-url="conversation.avatarUrl"
-              :size="64"
+              :size="74"
             />
             <span class="drawer-name">{{ conversation.title }} ({{ conversation.memberCount }})</span>
           </div>
@@ -37,7 +37,7 @@
                 <ChatGroupAvatar
                   :name="conversation.title"
                   :avatar-url="conversation.avatarUrl"
-                  :size="40"
+                  :size="46"
                 />
                 <span class="avatar-hint">
                   {{ canManage ? (avatarUploading ? '上传中...' : '点击更换群头像') : '仅群主可修改' }}
@@ -96,11 +96,11 @@
 
           <div class="drawer-section-title">群成员 · {{ members.length }} 人</div>
 
-          <div v-if="loading" class="drawer-empty">加载中...</div>
+          <div v-if="loading" class="drawer-empty"><Loader /></div>
           <template v-else-if="members.length > 0">
             <div class="member-grid">
               <div v-for="member in visibleMembers" :key="member.id" class="member-cell">
-                <ChatAvatar :user="toChatUser(member)" :size="42" show-status />
+                <ChatAvatar :user="toChatUser(member)" :size="48" show-status />
                 <span class="member-name">{{ member.username }}</span>
               </div>
 
@@ -152,7 +152,7 @@
 
         <template v-else-if="conversation.peer">
           <div class="drawer-profile">
-            <ChatAvatar :user="conversation.peer" :size="64" show-status />
+            <ChatAvatar :user="conversation.peer" :size="74" show-status />
             <span class="drawer-name">{{ conversation.peer.username }}</span>
             <span :class="['drawer-status', { online: conversation.peer.online }]">
               {{ conversation.peer.online ? '在线' : '离线' }}
@@ -162,10 +162,6 @@
           <div class="info-row">
             <span class="info-label">个性签名</span>
             <span class="info-value">{{ conversation.peer.bio || '暂无' }}</span>
-          </div>
-          <div v-if="conversation.peer.role" class="info-row">
-            <span class="info-label">身份</span>
-            <span class="info-value">{{ conversation.peer.role }}</span>
           </div>
         </template>
       </div>
@@ -211,6 +207,7 @@ import GroupAnnouncementDialog from './GroupAnnouncementDialog.vue';
 import GroupMemberManageDialog from './GroupMemberManageDialog.vue';
 import type { ChatGroupMember } from '@/api/chat';
 import { useChatStore, type ChatConversation, type ChatUser } from '@/composables/useChatStore';
+import Loader from '@/components/Loader.vue';
 
 const COLLAPSED_COUNT = 15;
 
@@ -455,7 +452,7 @@ watch(
   z-index: 20;
   display: flex;
   flex-direction: column;
-  width: 300px;
+  width: 320px;
   background: var(--theme-surface);
   border-left: 1px solid var(--theme-border);
   box-shadow: -6px 0 18px rgba(0, 0, 0, 0.12);
@@ -476,27 +473,27 @@ watch(
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 60px;
+  height: 66px;
   flex-shrink: 0;
-  padding: 0 16px;
+  padding: 0 18px;
   border-bottom: 1px solid var(--theme-border);
 }
 
 .drawer-head h3 {
   margin: 0;
   color: var(--theme-text);
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 600;
 }
 
 .drawer-close {
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   padding: 0;
   border: none;
   background: transparent;
   color: var(--theme-text-muted);
-  font-size: 20px;
+  font-size: 22px;
   line-height: 1;
   cursor: pointer;
 }
@@ -509,14 +506,14 @@ watch(
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 16px;
+  padding: 18px;
 }
 
 .member-search {
   display: flex;
   align-items: center;
   gap: 6px;
-  height: 34px;
+  height: 38px;
   margin-bottom: 14px;
   padding: 0 10px;
   border: 1px solid var(--theme-border);
@@ -525,8 +522,8 @@ watch(
 }
 
 .member-search svg {
-  width: 15px;
-  height: 15px;
+  width: 17px;
+  height: 17px;
   flex-shrink: 0;
   fill: var(--theme-text-muted);
 }
@@ -538,7 +535,7 @@ watch(
   background: transparent;
   color: var(--theme-text);
   font-family: inherit;
-  font-size: 14px;
+  font-size: 15px;
   outline: none;
 }
 
@@ -553,7 +550,7 @@ watch(
 
 .drawer-name {
   color: var(--theme-text);
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 600;
   text-align: center;
   word-break: break-all;
@@ -561,7 +558,7 @@ watch(
 
 .drawer-status {
   color: var(--theme-text-muted);
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .drawer-status.online {
@@ -584,7 +581,7 @@ watch(
 
 .manage-label {
   color: var(--theme-text-muted);
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .avatar-upload {
@@ -604,7 +601,7 @@ watch(
 
 .avatar-hint {
   color: var(--theme-text-muted);
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .name-line {
@@ -624,29 +621,29 @@ watch(
 
 .manage-value {
   color: var(--theme-text);
-  font-size: 15px;
+  font-size: 16px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .edit-icon {
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
   flex-shrink: 0;
   fill: var(--theme-text-muted);
 }
 
 .name-input {
   width: 100%;
-  height: 32px;
+  height: 36px;
   padding: 0 10px;
   border: 1px solid var(--theme-primary);
   border-radius: 5px;
   background: var(--chat-dialog-muted);
   color: var(--theme-text);
   font-family: inherit;
-  font-size: 15px;
+  font-size: 16px;
   outline: none;
 }
 
@@ -669,12 +666,12 @@ watch(
   flex: 1;
   min-width: 0;
   color: var(--theme-text-muted);
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .chevron {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   flex-shrink: 0;
   fill: var(--theme-text-muted);
 }
@@ -686,20 +683,20 @@ watch(
 .manage-error {
   margin: 0;
   color: #ef4444;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .drawer-section-title {
   margin: 16px 0 10px;
   color: var(--theme-text-muted);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
 }
 
 .member-grid {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 12px 6px;
+  gap: 14px 6px;
 }
 
 .member-cell {
@@ -713,7 +710,7 @@ watch(
 .member-name {
   width: 100%;
   color: var(--theme-text-muted);
-  font-size: 13px;
+  font-size: 14px;
   text-align: center;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -732,8 +729,8 @@ watch(
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
+  width: 48px;
+  height: 48px;
   border: 1px dashed var(--theme-border);
   border-radius: 6px;
   color: var(--theme-text-muted);
@@ -746,8 +743,8 @@ watch(
 }
 
 .action-box svg {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   fill: currentColor;
 }
 
@@ -763,7 +760,7 @@ watch(
   background: transparent;
   color: var(--theme-text-muted);
   font-family: inherit;
-  font-size: 14px;
+  font-size: 15px;
   cursor: pointer;
 }
 
@@ -772,8 +769,8 @@ watch(
 }
 
 .expand-btn svg {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   fill: currentColor;
   transform: rotate(90deg);
   transition: transform 0.2s ease;
@@ -786,7 +783,7 @@ watch(
 .drawer-empty {
   padding: 24px 0;
   color: var(--theme-text-muted);
-  font-size: 14px;
+  font-size: 15px;
   text-align: center;
 }
 
@@ -803,7 +800,7 @@ watch(
   background: transparent;
   color: #ef4444;
   font-family: inherit;
-  font-size: 15px;
+  font-size: 16px;
   cursor: pointer;
 }
 
@@ -812,11 +809,11 @@ watch(
   gap: 12px;
   padding: 10px 0;
   border-bottom: 1px solid var(--chat-divider);
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .info-label {
-  width: 64px;
+  width: 72px;
   flex-shrink: 0;
   color: var(--theme-text-muted);
 }

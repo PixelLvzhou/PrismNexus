@@ -45,13 +45,14 @@
   </div>
   
   <div class="weather-card weather-loading" v-else>
-    <div class="loading-text">天气加载中...</div>
+    <Loader text="天气加载中..." />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useWeatherStore } from '@/composables/useWeatherStore';
+import Loader from '@/components/Loader.vue';
 
 const { weatherData, isDefaultData } = useWeatherStore();
 
@@ -222,10 +223,5 @@ const formattedUpdateTime = computed(() => {
   justify-content: center;
   align-items: center;
   min-height: 120px;
-}
-
-.loading-text {
-  color: var(--theme-text-muted);
-  font-size: 14px;
 }
 </style>

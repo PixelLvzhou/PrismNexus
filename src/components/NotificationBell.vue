@@ -18,8 +18,7 @@
         </div>
 
         <div v-if="loading" class="loading-state">
-          <div class="spinner"></div>
-          <span>加载中...</span>
+          <Loader text="加载中..." />
         </div>
 
         <div v-else-if="error" class="error-state">
@@ -88,6 +87,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useTheme } from '@/composables/useTheme';
+import Loader from '@/components/Loader.vue';
 
 export interface Notification {
   id: number;
@@ -399,21 +399,6 @@ onUnmounted(() => {
   font-family: 'Rajdhani', sans-serif;
   font-size: 14px;
   color: v-bind('themeColors.secondary');
-}
-
-.spinner {
-  width: 40px;
-  height: 40px;
-  border: 2px solid var(--theme-primary-soft);
-  border-top-color: v-bind('themeColors.primary');
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 
 .dropdown-enter-active,

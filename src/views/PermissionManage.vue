@@ -7,16 +7,16 @@
       @button-click="goBack" 
     />
     <div class="main-content">
-      <div v-if="loading" class="loading">加载中...</div>
+      <div v-if="loading" class="loading"><Loader text="加载中..." /></div>
       <div v-else-if="error" class="error">{{ error }}</div>
       <div v-else class="permission-container">
         <div class="toggle-container">
-          <label class="toggle-switch">
-            <input type="checkbox" v-model="isApplicationMode" />
-            <span class="toggle-slider">
-              <span class="slider-text">{{ isApplicationMode ? '权限申请' : '权限管理' }}</span>
-            </span>
-          </label>
+          <ToggleSwitch
+            v-model="isApplicationMode"
+            :labels="['权限管理', '权限申请']"
+            size="lg"
+            aria-label="权限管理 / 权限申请切换"
+          />
         </div>
 
         <Transition name="fade-slide" mode="out-in">
@@ -25,7 +25,7 @@
               :columns="userColumns"
               :data="users"
               :show-search="true"
-              search-placeholder="搜索 ID 或用户名..."
+              search-placeholder="搜索 ID、用户名或绿洲・Handle..."
               :show-pagination="true"
               :page-size="PAGE_SIZE"
             >
@@ -129,13 +129,23 @@
                     </button>
                   </template>
                   <template v-else-if="row.status === 'rejected' && row.reject_reason">
-                    <span class="reject-reason" @click="handleViewRejectReason(row)">
+                    <span
+                      class="reject-reason"
+                      :class="{ 'is-open': reasonTipId === row.id }"
+                      @click.stop="toggleRejectReason(row)"
+                    >
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="12" cy="12" r="10"></circle>
                         <line x1="12" y1="16" x2="12" y2="12"></line>
                         <line x1="12" y1="8" x2="12.01" y2="8"></line>
                       </svg>
                       <span class="tooltip">查看原因</span>
+                      <Transition name="reason-pop">
+                        <span v-if="reasonTipId === row.id" class="reason-popover" role="note" @click.stop>
+                          <span class="reason-popover-title">驳回原因</span>
+                          <span class="reason-popover-text">{{ row.reject_reason }}</span>
+                        </span>
+                      </Transition>
                     </span>
                   </template>
                   <template v-else>
@@ -165,6 +175,10 @@
         <span :class="['role-badge', detailDialog.user?.role]">{{ getRoleLabel(detailDialog.user?.role) }}</span>
         <span class="detail-label" style="margin-left: 30px;">状态：</span>
         <span :class="['status-dot', detailDialog.user?.status]" style="position: relative; top: -2px;"></span>
+      </div>
+      <div class="detail-user-line detail-account-line">
+        <span class="detail-label">绿洲・Handle：</span>
+        <span class="detail-value">{{ detailDialog.user?.account || '-' }}</span>
       </div>
       <div class="detail-permissions-section">
         <div class="detail-permissions-title">权限分配</div>
@@ -258,7 +272,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted, watch } from 'vue';
+import { ref, reactive, computed, onMounted, onBeforeUnmount, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useTheme } from '@/composables/useTheme';
 import DynamicParticleBackground from '@/components/DynamicParticleBackground.vue';
@@ -267,6 +281,8 @@ import DetailDialog from '@/components/DetailDialog.vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import Toast from '@/components/Toast.vue';
 import DataTable from '@/components/DataTable.vue';
+import ToggleSwitch from '@/components/ToggleSwitch.vue';
+import Loader from '@/components/Loader.vue';
 import { queryApplications, approveApplication, rejectApplication, grantPermission, PERMISSION_CODES } from '@/api/permission';
 import { soundManager } from '@/utils/soundManager';
 
@@ -285,6 +301,7 @@ interface Permission {
 interface User {
   id: number;
   username: string;
+  account?: string;
   email: string;
   role: string;
   status: string;
@@ -357,6 +374,7 @@ const userColumns = computed(() => [
   { key: 'id', label: 'ID', width: '0.5fr', class: 'id' },
   { key: 'avatar_url', label: '头像', width: '0.5fr', class: 'avatar-cell' },
   { key: 'username', label: '用户名', width: '1fr' },
+  { key: 'account', label: '绿洲・Handle', width: '1.3fr' },
   { key: 'email', label: '邮箱', width: '1.5fr' },
   { key: 'role', label: '角色', width: '1fr' },
   { key: 'status', label: '状态', width: '1fr', class: 'status-center' },
@@ -519,12 +537,19 @@ const handleReject = (app: Application) => {
   rejectDialog.visible = true;
 };
 
-const handleViewRejectReason = (app: Application) => {
-  showConfirmDialog({
-    message: `驳回原因：${app.reject_reason || '无'}`,
-    confirmText: '确定',
-    cancelText: ''
-  });
+const reasonTipId = ref<number | null>(null);
+
+const toggleRejectReason = (app: Application) => {
+  reasonTipId.value = reasonTipId.value === app.id ? null : app.id;
+};
+
+const closeReasonTip = () => {
+  reasonTipId.value = null;
+};
+
+const handleGlobalClick = () => closeReasonTip();
+const handleGlobalKeydown = (event: KeyboardEvent) => {
+  if (event.key === 'Escape') closeReasonTip();
 };
 
 const submitReject = async () => {
@@ -615,6 +640,13 @@ const handlePageChange = (page: number) => {
 
 onMounted(() => {
   fetchAccounts();
+  document.addEventListener('click', handleGlobalClick);
+  document.addEventListener('keydown', handleGlobalKeydown);
+});
+
+onBeforeUnmount(() => {
+  document.removeEventListener('click', handleGlobalClick);
+  document.removeEventListener('keydown', handleGlobalKeydown);
 });
 </script>
 
@@ -647,76 +679,6 @@ onMounted(() => {
   justify-content: flex-start;
   margin-bottom: 20px;
   height: 26px;
-}
-
-.toggle-switch {
-  position: relative;
-  display: inline-block;
-  width: 200px;
-  height: 26px;
-  user-select: none;
-}
-
-.toggle-switch input {
-  opacity: 0;
-  width: 0;
-  height: 0;
-}
-
-.toggle-slider {
-  position: absolute;
-  cursor: pointer;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: var(--theme-surface-muted);
-  transition: 0.3s;
-  display: flex;
-  align-items: center;
-}
-
-.toggle-slider:before {
-  position: absolute;
-  content: '';
-  height: 100%;
-  width: 50%;
-  left: 0;
-  top: 0;
-  background: #fff;
-  transition: 0.3s;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.slider-text {
-  position: absolute;
-  z-index: 2;
-  left: 0;
-  top: 50%;
-  width: 50%;
-  transform: translateY(-50%);
-  font-family: 'Rajdhani', sans-serif;
-  font-size: 14px;
-  font-weight: 600;
-  color: #1a1a1a;
-  pointer-events: none;
-  transition: transform 0.3s ease-out;
-  text-align: center;
-}
-
-.toggle-switch input:checked + .toggle-slider {
-  background: v-bind('themeColors.primary');
-}
-
-.toggle-switch input:checked + .toggle-slider:before {
-  transform: translateX(100%);
-}
-
-.toggle-switch input:checked + .toggle-slider .slider-text {
-  color: #1a1a1a;
-  transform: translateY(-50%) translateX(100%);
 }
 
 .content-container {
@@ -826,21 +788,6 @@ onMounted(() => {
   border-radius: 0;
   font-size: 12px;
   font-weight: 600;
-}
-
-.role-badge.developer {
-  background: linear-gradient(135deg, #ffd700 0%, #d4af37 50%, #b8860b 100%);
-  color: #1a1a1a;
-}
-
-.role-badge.admin {
-  background: linear-gradient(135deg, #dc2626 0%, #9333ea 50%, #dc2626 100%);
-  color: #ffffff;
-}
-
-.role-badge.user {
-  background: linear-gradient(135deg, #0d9488 0%, #4ade80 50%, #0d9488 100%);
-  color: #ffffff;
 }
 
 .status-dot {
@@ -1086,6 +1033,83 @@ onMounted(() => {
   visibility: visible;
 }
 
+/* 驳回原因：轻量浮层，替代权重较高的 ConfirmDialog */
+.reject-reason.is-open .tooltip {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.reason-popover {
+  position: absolute;
+  right: -10px;
+  bottom: calc(100% + 10px);
+  z-index: 120;
+  display: block;
+  width: 260px;
+  max-width: 60vw;
+  padding: 10px 12px;
+  background-color: var(--theme-surface);
+  border: 1px solid var(--theme-border);
+  border-radius: 0;
+  box-shadow: var(--theme-shadow);
+  text-align: left;
+  white-space: normal;
+  word-break: break-word;
+  cursor: default;
+}
+
+/* 指向来源图标的小箭头，与面板同色同边 */
+.reason-popover::after {
+  content: '';
+  position: absolute;
+  right: 14px;
+  bottom: -5px;
+  width: 8px;
+  height: 8px;
+  background-color: var(--theme-surface);
+  border-right: 1px solid var(--theme-border);
+  border-bottom: 1px solid var(--theme-border);
+  transform: rotate(45deg);
+}
+
+.reason-popover-title {
+  display: block;
+  margin-bottom: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--theme-border);
+  color: var(--theme-primary-text);
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+}
+
+.reason-popover-text {
+  display: block;
+  color: var(--theme-text);
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.reason-pop-enter-active,
+.reason-pop-leave-active {
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.reason-pop-enter-from,
+.reason-pop-leave-to {
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reason-pop-enter-active,
+  .reason-pop-leave-active {
+    transition: none;
+  }
+}
+
 /* Detail Dialog Content */
 .detail-content {
   text-align: left;
@@ -1105,6 +1129,12 @@ onMounted(() => {
   margin: 0 auto;
   padding-bottom: 15px;
   border-bottom: 1px solid var(--theme-border);
+}
+
+.detail-account-line {
+  padding-top: 12px;
+  padding-bottom: 0;
+  border-bottom: none;
 }
 
 .detail-label {

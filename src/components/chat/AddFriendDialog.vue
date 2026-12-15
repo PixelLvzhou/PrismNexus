@@ -15,7 +15,7 @@
             <input
               v-model="keyword"
               type="text"
-              placeholder="搜索用户名或账号"
+              placeholder="输入绿洲・Handle"
               spellcheck="false"
               @keydown.enter="runSearch"
             />
@@ -36,31 +36,39 @@
               <ChatAvatar :user="result" :size="48" show-status />
               <div class="result-info">
                 <span class="result-name">{{ result.username }}</span>
+                <span v-if="result.account" class="result-account">{{ result.account }}</span>
                 <span class="result-status">{{ result.online ? '在线' : '离线' }}</span>
               </div>
             </div>
             <div class="result-divider"></div>
-            <button
-              v-if="isFriend(result.id)"
-              class="add-btn primary"
-              @click="startChat(result)"
-            >
-              发消息
-            </button>
+            <label v-if="canAddContact(result.id)" class="verify-field">
+              <span class="verify-label">验证信息</span>
+              <input
+                v-model="verifyMessage"
+                class="verify-input"
+                type="text"
+                maxlength="100"
+                placeholder="介绍一下自己，让对方知道你的来意（选填）"
+                @keydown.enter="sendRequest(result)"
+              />
+            </label>
+            <span v-if="chatError" class="dialog-error">{{ chatError }}</span>
+            <button class="add-btn primary" @click="startChat(result)">发消息</button>
+            <template v-if="canAddContact(result.id)">
+              <button
+                class="add-btn"
+                :disabled="sendingId === result.id"
+                @click="sendRequest(result)"
+              >
+                {{ sendingId === result.id ? '发送中...' : '添加到通讯录' }}
+              </button>
+            </template>
             <span v-else-if="hasOutgoingRequest(result.id)" class="requested">已发送申请，等待对方验证</span>
-            <button
-              v-else
-              class="add-btn"
-              :disabled="sendingId === result.id"
-              @click="sendRequest(result)"
-            >
-              {{ sendingId === result.id ? '发送中...' : '添加到通讯录' }}
-            </button>
           </div>
 
-          <div v-else-if="candidateLoading" class="dialog-empty">搜索中...</div>
+          <div v-else-if="candidateLoading" class="dialog-empty"><Loader text="搜索中..." /></div>
           <div v-else-if="searched && keyword.trim()" class="dialog-empty">
-            没有找到该用户，请检查用户名或账号是否正确
+            没有找到该用户，请检查绿洲・Handle是否正确
           </div>
           <div v-else class="dialog-empty"></div>
         </div>
@@ -73,6 +81,7 @@
 import { computed, ref, watch } from 'vue';
 import ChatAvatar from './ChatAvatar.vue';
 import { useChatStore, type ChatUser } from '@/composables/useChatStore';
+import Loader from '@/components/Loader.vue';
 
 const props = defineProps<{
   visible: boolean;
@@ -91,11 +100,13 @@ const {
   sendFriendRequest,
   hasOutgoingRequest,
   openChatWith,
+  chatError,
 } = useChatStore();
 
 const keyword = ref('');
 const searched = ref(false);
 const sendingId = ref<number | null>(null);
+const verifyMessage = ref('');
 
 const result = computed<ChatUser | null>(() => candidateUsers.value[0] || null);
 
@@ -106,10 +117,15 @@ watch(keyword, () => {
   }
 });
 
+watch(result, () => {
+  verifyMessage.value = '';
+});
+
 watch(() => props.visible, (visible) => {
   if (visible) {
     keyword.value = '';
     searched.value = false;
+    verifyMessage.value = '';
     clearCandidates();
   }
 });
@@ -130,20 +146,24 @@ const clearKeyword = () => {
 
 const isFriend = (userId: number) => contacts.value.some(item => item.id === userId);
 
+/** 非好友且没有待处理申请时，才展示验证信息与「添加到通讯录」 */
+const canAddContact = (userId: number) => !isFriend(userId) && !hasOutgoingRequest(userId);
+
 const close = () => {
   emit('update:visible', false);
 };
 
 const startChat = async (user: ChatUser) => {
-  await openChatWith(user);
-  close();
+  // 打开会话失败时保留弹窗并展示原因，避免用户以为点击无效
+  const opened = await openChatWith(user);
+  if (opened) close();
 };
 
 const sendRequest = async (user: ChatUser) => {
   if (sendingId.value !== null) return;
   sendingId.value = user.id;
   try {
-    await sendFriendRequest(user);
+    await sendFriendRequest(user, verifyMessage.value.trim());
   } finally {
     sendingId.value = null;
   }
@@ -279,7 +299,7 @@ const sendRequest = async (user: ChatUser) => {
   padding: 0;
   border: none;
   border-radius: 6px;
-  background: #00c375;
+  background: var(--theme-primary);
   color: #fff;
   font-family: inherit;
   font-size: 14px;
@@ -335,6 +355,14 @@ const sendRequest = async (user: ChatUser) => {
   white-space: nowrap;
 }
 
+.result-account {
+  color: var(--theme-text-muted);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .result-status {
   color: var(--theme-text-muted);
   font-size: 12px;
@@ -364,8 +392,8 @@ const sendRequest = async (user: ChatUser) => {
 }
 
 .add-btn.primary {
-  border-color: #00c375;
-  background: #00c375;
+  border-color: var(--theme-primary);
+  background: var(--theme-primary);
   color: #fff;
 }
 
@@ -383,6 +411,45 @@ const sendRequest = async (user: ChatUser) => {
   color: var(--theme-text-muted);
   font-size: 12px;
   text-align: center;
+}
+
+.dialog-error {
+  color: #d64545;
+  font-size: 12px;
+  text-align: center;
+}
+
+.verify-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.verify-label {
+  color: var(--theme-text-muted);
+  font-size: 12px;
+  letter-spacing: 0.3px;
+}
+
+.verify-input {
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--theme-border);
+  border-radius: 6px;
+  background: var(--theme-surface);
+  color: var(--theme-text);
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.verify-input:focus {
+  border-color: var(--theme-primary);
+}
+
+.verify-input::placeholder {
+  color: var(--theme-text-muted);
 }
 
 .dialog-empty {

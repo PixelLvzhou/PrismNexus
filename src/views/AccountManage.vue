@@ -7,14 +7,14 @@
       @button-click="goBack" 
     />
     <div class="main-content">
-      <div v-if="loading" class="loading">加载中...</div>
+      <div v-if="loading" class="loading"><Loader text="加载中..." /></div>
       <div v-else-if="error" class="error">{{ error }}</div>
       <div v-else class="accounts-container">
         <DataTable
           :columns="columns"
           :data="users"
           :show-search="true"
-          search-placeholder="搜索 ID 或用户名..."
+          search-placeholder="搜索 ID、用户名或绿洲・Handle..."
           :show-pagination="true"
           :page-size="PAGE_SIZE"
           :total="totalUsers"
@@ -179,6 +179,7 @@ import DecorationCanvas from '@/components/DecorationCanvas.vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import Toast from '@/components/Toast.vue';
 import DataTable from '@/components/DataTable.vue';
+import Loader from '@/components/Loader.vue';
 import { applyPermission, queryApplications, cancelApplication } from '@/api/permission';
 
 const { themeColors } = useTheme();
@@ -189,6 +190,7 @@ const toast = ref<InstanceType<typeof Toast> | null>(null);
 interface User {
   id: number;
   username: string;
+  account?: string;
   email: string;
   role: string;
   status: string;
@@ -275,6 +277,7 @@ const columns = computed(() => [
   { key: 'id', label: 'ID', width: '0.5fr', class: 'id' },
   { key: 'avatar_url', label: '头像', width: '0.5fr', class: 'avatar-cell' },
   { key: 'username', label: '用户名', width: '1fr' },
+  { key: 'account', label: '绿洲・Handle', width: '1.3fr' },
   { key: 'email', label: '邮箱', width: '1.5fr' },
   { key: 'role', label: '角色', width: '1fr' },
   { key: 'status', label: '状态', width: '1fr', class: 'status-center' },
@@ -694,22 +697,6 @@ onMounted(() => {
   border-radius: 0;
   font-size: 12px;
   font-weight: 600;
-}
-
-.role-badge.developer {
-  background: linear-gradient(135deg, #ffd700 0%, #d4af37 50%, #b8860b 100%);
-  color: #1a1a1a;
-  font-weight: bold;
-}
-
-.role-badge.admin {
-  background: linear-gradient(135deg, #dc2626 0%, #9333ea 50%, #dc2626 100%);
-  color: #ffffff;
-}
-
-.role-badge.user {
-  background: linear-gradient(135deg, #0d9488 0%, #4ade80 50%, #0d9488 100%);
-  color: #ffffff;
 }
 
 .status-dot {

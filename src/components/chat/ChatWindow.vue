@@ -7,12 +7,12 @@
             v-if="conversation.type === 'group'"
             :name="conversation.title"
             :avatar-url="conversation.avatarUrl"
-            :size="36"
+            :size="44"
           />
           <ChatAvatar
             v-else-if="conversation.peer"
             :user="conversation.peer"
-            :size="36"
+            :size="44"
             show-status
           />
           <div class="head-info">
@@ -41,9 +41,9 @@
         </div>
       </header>
 
-      <div ref="scrollRef" class="message-area">
+      <div :key="conversation.id" ref="scrollRef" class="message-area">
         <div v-if="messagesLoading && activeMessages.length === 0" class="message-loading">
-          加载中...
+          <Loader />
         </div>
         <div v-else-if="activeMessages.length === 0" class="message-empty">
           还没有消息，发一条打个招呼吧
@@ -63,6 +63,7 @@
             :show-sender-name="item.showSenderName"
             :read-status="item.readStatus"
             :quote="item.quote"
+            @image-load="handleImageLoad(item.message)"
           />
         </div>
       </div>
@@ -91,7 +92,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import ChatAvatar from './ChatAvatar.vue';
 import ChatGroupAvatar from './ChatGroupAvatar.vue';
 import ChatMessageItem from './ChatMessageItem.vue';
@@ -100,6 +101,7 @@ import ChatInfoDrawer from './ChatInfoDrawer.vue';
 import { useChatStore, type ChatMessage, type ChatUser } from '@/composables/useChatStore';
 import { sendTyping } from '@/composables/useChatSocket';
 import { formatDateDivider, needDateDivider, shouldMergeMessage } from '@/utils/chatTime';
+import Loader from '@/components/Loader.vue';
 
 const props = defineProps<{
   currentUser: ChatUser;
@@ -217,11 +219,21 @@ const displayMessages = computed<Array<DividerItem | MessageItem>>(() => {
 
 const scrollToBottom = () => {
   nextTick(() => {
-    if (scrollRef.value) {
-      scrollRef.value.scrollTop = scrollRef.value.scrollHeight;
-    }
+    requestAnimationFrame(() => {
+      const element = scrollRef.value;
+      if (!element) return;
+
+      element.scrollTop = element.scrollHeight;
+      requestAnimationFrame(() => {
+        if (element.isConnected) {
+          element.scrollTop = element.scrollHeight;
+        }
+      });
+    });
   });
 };
+
+onMounted(scrollToBottom);
 
 watch(() => conversation.value?.id, (newId, oldId) => {
   if (oldId) {
@@ -231,6 +243,13 @@ watch(() => conversation.value?.id, (newId, oldId) => {
   scrollToBottom();
 });
 watch(() => activeMessages.value.length, scrollToBottom);
+
+const handleImageLoad = (message: ChatMessage) => {
+  const latestMessage = activeMessages.value[activeMessages.value.length - 1];
+  if (latestMessage?.id === message.id) {
+    scrollToBottom();
+  }
+};
 
 const handleSend = (content: string) => {
   sendMessage(content);
@@ -263,8 +282,8 @@ const handleTypingChange = (typing: boolean) => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 60px;
-  padding: 0 20px;
+  height: 66px;
+  padding: 0 22px;
   flex-shrink: 0;
   border-bottom: 1px solid var(--theme-border);
   background: var(--theme-surface);
@@ -273,7 +292,7 @@ const handleTypingChange = (typing: boolean) => {
 .head-user {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   min-width: 0;
   cursor: pointer;
 }
@@ -288,7 +307,7 @@ const handleTypingChange = (typing: boolean) => {
 .head-info h2 {
   margin: 0;
   color: var(--theme-text);
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -297,12 +316,12 @@ const handleTypingChange = (typing: boolean) => {
 
 .presence {
   color: var(--theme-text-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .head-count {
   color: var(--theme-text-muted);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 400;
 }
 
@@ -325,8 +344,8 @@ const handleTypingChange = (typing: boolean) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 38px;
+  height: 38px;
   padding: 0;
   border: none;
   background: transparent;
@@ -341,8 +360,8 @@ const handleTypingChange = (typing: boolean) => {
 }
 
 .head-btn svg {
-  width: 19px;
-  height: 19px;
+  width: 22px;
+  height: 22px;
   fill: currentColor;
 }
 
@@ -350,7 +369,8 @@ const handleTypingChange = (typing: boolean) => {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 20px 24px 12px;
+  overflow-anchor: none;
+  padding: 22px 26px 14px;
 }
 
 .message-area::-webkit-scrollbar {
@@ -362,9 +382,9 @@ const handleTypingChange = (typing: boolean) => {
 }
 
 .date-divider {
-  margin: 16px 0;
+  margin: 18px 0;
   color: var(--theme-text-muted);
-  font-size: 11px;
+  font-size: 12px;
   text-align: center;
 }
 
@@ -372,7 +392,7 @@ const handleTypingChange = (typing: boolean) => {
 .message-empty {
   padding: 30px 0;
   color: var(--theme-text-muted);
-  font-size: 12px;
+  font-size: 13px;
   text-align: center;
 }
 
@@ -387,13 +407,13 @@ const handleTypingChange = (typing: boolean) => {
 }
 
 .chat-empty svg {
-  width: 52px;
-  height: 52px;
+  width: 60px;
+  height: 60px;
   fill: var(--theme-border);
 }
 
 .chat-empty p {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
 }
 </style>

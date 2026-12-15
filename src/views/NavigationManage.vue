@@ -7,16 +7,16 @@
       @button-click="goBack" 
     />
     <div class="main-content">
-      <div v-if="loading" class="loading">加载中...</div>
+      <div v-if="loading" class="loading"><Loader text="加载中..." /></div>
       <div v-else-if="error" class="error">{{ error }}</div>
       <div v-else class="navigation-container">
         <div class="toggle-container">
-          <label class="toggle-switch">
-            <input type="checkbox" v-model="isEditMode" />
-            <span class="toggle-slider">
-              <span class="slider-text">{{ isEditMode ? '新增' : '浏览' }}</span>
-            </span>
-          </label>
+          <ToggleSwitch
+            v-model="isEditMode"
+            :labels="['浏览', '新增']"
+            size="lg"
+            aria-label="浏览 / 新增模式切换"
+          />
         </div>
 
         <Transition name="fade-slide" mode="out-in">
@@ -368,6 +368,8 @@ import DecorationCanvas from '@/components/DecorationCanvas.vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import Toast from '@/components/Toast.vue';
 import DataTable from '@/components/DataTable.vue';
+import ToggleSwitch from '@/components/ToggleSwitch.vue';
+import Loader from '@/components/Loader.vue';
 import { applyPermission, queryApplications, cancelApplication } from '@/api/permission';
 import { getNavigationMenu, addNavigationMenu, removeNavigationMenu, updateNavigationMenuSort } from '@/api/navigation';
 
@@ -1025,81 +1027,6 @@ const handleMoveDown = async (row: NavigationMenu) => {
   height: 26px;
 }
 
-.toggle-switch {
-  position: relative;
-  display: inline-block;
-  width: 200px;
-  height: 26px;
-  user-select: none;
-  -webkit-user-select: none;
-  -moz-user-select: none;
-  -ms-user-select: none;
-}
-
-.toggle-switch input {
-  opacity: 0;
-  width: 0;
-  height: 0;
-}
-
-.toggle-slider {
-  position: absolute;
-  cursor: pointer;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: var(--theme-surface-muted);
-  transition: 0.3s;
-  display: flex;
-  align-items: center;
-}
-
-.toggle-slider:before {
-  position: absolute;
-  content: '';
-  height: 100%;
-  width: 50%;
-  left: 0;
-  top: 0;
-  background: #fff;
-  transition: 0.3s;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.slider-text {
-  position: absolute;
-  z-index: 2;
-  left: 0;
-  top: 50%;
-  width: 50%;
-  transform: translateY(calc(-50% + 2px));
-  font-family: 'Rajdhani', sans-serif;
-  font-size: 14px;
-  font-weight: 600;
-  color: #1a1a1a;
-  pointer-events: none;
-  transition: transform 0.3s ease-out;
-  backface-visibility: hidden;
-  will-change: transform;
-  text-align: center;
-}
-
-.toggle-switch input:checked + .toggle-slider {
-  background: v-bind('themeColors.primary');
-}
-
-.toggle-switch input:checked + .toggle-slider:before {
-  transform: translateX(100%);
-}
-
-.toggle-switch input:checked + .toggle-slider .slider-text {
-  color: #1a1a1a;
-  transform: translateY(calc(-50% + 2px)) translateX(100%);
-}
-
 .content-container {
   transition: all 0.3s ease-out;
 }
@@ -1259,27 +1186,6 @@ const handleMoveDown = async (row: NavigationMenu) => {
   border-radius: 0;
   font-size: 12px;
   font-weight: 600;
-}
-
-.role-badge.developer {
-  background: linear-gradient(135deg, #ffd700 0%, #d4af37 50%, #b8860b 100%);
-  color: #1a1a1a;
-  font-weight: bold;
-}
-
-.role-badge.admin {
-  background: linear-gradient(135deg, #dc2626 0%, #9333ea 50%, #dc2626 100%);
-  color: #ffffff;
-}
-
-.role-badge.user {
-  background: linear-gradient(135deg, #0d9488 0%, #4ade80 50%, #0d9488 100%);
-  color: #ffffff;
-}
-
-.role-badge.all {
-  background: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #6366f1 100%);
-  color: #ffffff;
 }
 
 .status-dot {

@@ -2,10 +2,10 @@
   <section class="detail-panel">
     <div v-if="friend" class="detail-card">
       <div class="profile-head">
-        <ChatAvatar :user="friend" :size="64" show-status />
+        <ChatAvatar :user="friend" :size="74" show-status />
         <div class="profile-main">
           <h2>{{ displayRemark || friend.username }}</h2>
-          <p class="profile-sub">微信号：{{ friend.id }}</p>
+          <p class="profile-sub">绿洲・Handle：{{ friend.account || friend.id }}</p>
           <p :class="['profile-status', { online: friend.online }]">
             {{ friend.online ? '在线' : '离线' }}
           </p>
@@ -77,7 +77,7 @@
 
     <div v-else-if="group" class="detail-card">
       <div class="profile-head">
-        <ChatGroupAvatar :name="group.title" :avatar-url="group.avatarUrl" :size="64" />
+        <ChatGroupAvatar :name="group.title" :avatar-url="group.avatarUrl" :size="74" />
         <div class="profile-main">
           <h2>{{ group.title }}</h2>
           <p class="profile-sub">群聊 · {{ group.memberCount }} 人</p>
@@ -90,11 +90,11 @@
         <span class="field-label">群成员</span>
         <div class="member-grid">
           <div v-for="member in visibleMembers" :key="member.id" class="member-cell">
-            <ChatAvatar :user="member" :size="38" />
+            <ChatAvatar :user="member" :size="44" />
             <span class="member-name">{{ member.username }}</span>
           </div>
         </div>
-        <p v-if="membersLoading" class="members-tip">加载中...</p>
+        <div v-if="membersLoading" class="members-tip"><Loader /></div>
       </div>
 
       <div class="detail-actions">
@@ -114,6 +114,7 @@ import ChatContextMenu, { type ContextMenuItem } from './ChatContextMenu.vue';
 import ConfirmDialog from './ConfirmDialog.vue';
 import type { ChatGroupMember } from '@/api/chat';
 import { useChatStore } from '@/composables/useChatStore';
+import Loader from '@/components/Loader.vue';
 
 const {
   selectedFriend: friend,
@@ -249,27 +250,27 @@ const saveRemark = async () => {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 22px;
   padding-right: 36px;
 }
 
 .profile-main h2 {
   margin: 0 0 6px;
   color: var(--theme-text);
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 600;
 }
 
 .profile-sub {
   margin: 0 0 4px;
   color: var(--theme-text-muted);
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .profile-status {
   margin: 0;
   color: var(--theme-text-muted);
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .profile-status.online {
@@ -283,8 +284,8 @@ const saveRemark = async () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   padding: 0;
   border: none;
   border-radius: 4px;
@@ -299,8 +300,8 @@ const saveRemark = async () => {
 }
 
 .more-btn svg {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   fill: currentColor;
 }
 
@@ -313,7 +314,7 @@ const saveRemark = async () => {
 .section-title {
   margin: 0 0 14px;
   color: var(--theme-text-muted);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
 }
 
@@ -327,13 +328,14 @@ const saveRemark = async () => {
   display: flex;
   gap: 18px;
   margin-bottom: 16px;
-  font-size: 16px;
+  font-size: 17px;
 }
 
 .field-label {
-  width: 60px;
+  width: 80px;
   flex-shrink: 0;
   color: var(--theme-text-muted);
+  white-space: nowrap;
 }
 
 .field-value {
@@ -351,7 +353,7 @@ const saveRemark = async () => {
   align-items: center;
   gap: 6px;
   max-width: 100%;
-  height: 32px;
+  height: 36px;
   padding: 0 10px;
   border: none;
   border-radius: 5px;
@@ -367,7 +369,7 @@ const saveRemark = async () => {
 
 .remark-text {
   color: var(--theme-text);
-  font-size: 16px;
+  font-size: 17px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -392,15 +394,15 @@ const saveRemark = async () => {
 }
 
 .remark-input {
-  width: 160px;
-  height: 30px;
+  width: 170px;
+  height: 34px;
   padding: 0 8px;
   border: 1px solid var(--theme-primary);
   border-radius: 4px;
   background: transparent;
   color: var(--theme-text);
   font-family: inherit;
-  font-size: 16px;
+  font-size: 17px;
   outline: none;
 }
 
@@ -420,14 +422,14 @@ const saveRemark = async () => {
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  width: 52px;
+  width: 56px;
 }
 
 .member-name {
   width: 100%;
   overflow: hidden;
   color: var(--theme-text-muted);
-  font-size: 13px;
+  font-size: 14px;
   text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -436,7 +438,7 @@ const saveRemark = async () => {
 .members-tip {
   margin: 4px 0 0;
   color: var(--theme-text-muted);
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .detail-actions {
@@ -447,14 +449,14 @@ const saveRemark = async () => {
 
 .primary-action {
   min-width: 132px;
-  height: 38px;
-  padding: 0 24px;
+  height: 42px;
+  padding: 0 26px;
   border: 1px solid var(--theme-primary);
   border-radius: 6px;
   background: var(--theme-primary);
   color: #fff;
   font-family: inherit;
-  font-size: 14px;
+  font-size: 15px;
   cursor: pointer;
 }
 
@@ -469,6 +471,6 @@ const saveRemark = async () => {
   flex: 1;
   height: 100%;
   color: var(--theme-text-muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 </style>
