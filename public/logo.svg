@@ -1,1 +1,9 @@
-<?xml version="1.0" standalone="no"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg t="1781838991436" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="23660" xmlns:xlink="http://www.w3.org/1999/xlink" width="200" height="200"><path d="M512 207.9L888.6 867H135.4L512 207.9M512 87L32 927h960L512 87z" fill="#27d132" p-id="23661" data-spm-anchor-id="a313x.search_index.0.i43.45573a81rdqAuq" class=""></path><path d="M732 774.8H292l220-385z" fill="#27d132" p-id="23662" data-spm-anchor-id="a313x.search_index.0.i42.45573a81rdqAuq" class=""></path></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="200" height="200">
+  <defs>
+    <linearGradient id="brand-gradient" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0%" stop-color="#3ddc99" />
+      <stop offset="100%" stop-color="#0ea66b" />
+    </linearGradient>
+  </defs>
+  <path fill="url(#brand-gradient)" d="M12.006 1.764a.44.44 0 0 0-.215.054a.4.4 0 0 0-.156.152L9.36 5.835a.8.8 0 0 0-.113.416c0 .146.039.29.113.416l4.951 8.412a.84.84 0 0 0 .313.305a.86.86 0 0 0 .424.111h4.549a.44.44 0 0 0 .213-.056a.4.4 0 0 0 .154-.153a.4.4 0 0 0 .059-.207a.4.4 0 0 0-.057-.209L12.37 1.975a.4.4 0 0 0-.154-.153a.43.43 0 0 0-.211-.058M8.02 8.506a.43.43 0 0 0-.211.056a.4.4 0 0 0-.157.153L.058 21.61a.41.41 0 0 0-.002.418a.4.4 0 0 0 .157.152a.43.43 0 0 0 .213.057h4.55a.86.86 0 0 0 .424-.112a.84.84 0 0 0 .31-.305l4.954-8.412a.8.8 0 0 0 .113-.416a.8.8 0 0 0-.113-.418l-2.275-3.86a.4.4 0 0 0-.157-.152a.44.44 0 0 0-.213-.056m3.011 8.824a.9.9 0 0 0-.426.112a.84.84 0 0 0-.31.304L8.02 21.608a.4.4 0 0 0-.057.209a.4.4 0 0 0 .057.207a.4.4 0 0 0 .154.154a.43.43 0 0 0 .213.055h15.19a.43.43 0 0 0 .212-.055a.4.4 0 0 0 .155-.154a.4.4 0 0 0 .056-.207a.4.4 0 0 0-.056-.21l-2.274-3.86a.84.84 0 0 0-.31-.305a.86.86 0 0 0-.424-.112z" />
+</svg>

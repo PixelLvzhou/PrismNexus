@@ -1,10 +1,13 @@
 <template>
   <div class="page-container">
-    <DynamicParticleBackground></DynamicParticleBackground>
+    <!-- 暗色字符雨背景暂时停用，统一使用星空背景 -->
+    <!-- <MatrixBackground></MatrixBackground> -->
+    <!-- <StarfieldBackground></StarfieldBackground> -->
+    <Pattern2Background></Pattern2Background>
     <div class="page-content">
       <div class="page-logo">
       <div class="logo-triangle">
-        <div class="inner-triangle"></div>
+        <BrandMark class="triangle-shape" />
       </div>
       <span class="logo-text">Prism Nexus</span>
     </div>
@@ -16,13 +19,12 @@
       <!-- Logo -->
       <div class="logo">
         <div class="triangle">
-          <div class="inner-triangle"></div>
+          <BrandMark class="triangle-shape" />
         </div>
         <h1>
-          <span :style="{ color: themeColors.text }">Secure</span>
-          <span :style="{ color: themeColors.primaryText }"> Access</span>
+          <span :style="{ color: themeColors.text }">{{ registerSuccess ? 'Register' : 'Secure' }}</span>&nbsp;<span :style="{ color: themeColors.primaryText }">{{ registerSuccess ? 'Complete' : 'Access' }}</span>
         </h1>
-        <p>Identity Verification</p>
+        <p>{{ registerSuccess ? 'Account Created' : 'Identity Verification' }}</p>
       </div>
 
       <!-- Login Form -->
@@ -30,13 +32,13 @@
         <div class="form-scroll-container">
           <div class="form-group">
             <div class="form-group-row">
-              <label>用户名</label>
+              <label>账户</label>
               <div class="input-wrapper">
                 <i class="fas fa-user icon"></i>
                 <input 
                     type="text" 
                     v-model="loginForm.username" 
-                    placeholder="输入用户名"
+                    placeholder="请输入绿洲账号或用户名"
                     :class="{ 'input-focus': focusedInputs.username }"
                     @focus="focusedInputs.username = true"
                     @blur="focusedInputs.username = false; validateLoginUsername()"
@@ -75,7 +77,7 @@
           :disabled="isLoading"
         >
           <span v-if="isLoading">处理中...</span>
-          <span v-else>LOGIN SYSTEM <i class="fas fa-arrow-right"></i></span>
+          <span v-else>登录系统 <i class="fas fa-arrow-right"></i></span>
         </button>
         
         <div class="form-footer">
@@ -107,13 +109,13 @@
               </div>
             <div class="form-group">
               <div class="form-group-row">
-                <label>用户名</label>
+                <label>账户</label>
                 <div class="input-wrapper">
                   <i class="fas fa-user icon"></i>
                   <input 
                     type="text" 
                     v-model="forgotPasswordForm.username" 
-                    placeholder="输入用户名"
+                    placeholder="输入账户"
                     :class="{ 'input-focus': focusedInputs.username }"
                     @focus="focusedInputs.username = true"
                     @blur="focusedInputs.username = false; validateForgotUsername()"
@@ -249,6 +251,9 @@
           </div>
           <h3>注册成功</h3>
           <p>账户已创建，请登录</p>
+          <p v-if="generatedAccount" class="generated-account">
+            您的绿洲・Handle：<strong>{{ generatedAccount }}</strong>，请妥善保存
+          </p>
           <button class="login-button" @click="switchToLogin">
             返回登录 <i class="fas fa-arrow-right"></i>
           </button>
@@ -380,7 +385,7 @@
             :disabled="isLoading"
           >
             <span v-if="isLoading">处理中...</span>
-            <span v-else>REGISTERED ACCOUNT <i class="fas fa-arrow-right"></i></span>
+            <span v-else>注册账号 <i class="fas fa-arrow-right"></i></span>
           </button>
           
           <div class="form-footer">
@@ -396,28 +401,65 @@
       
       <!-- Success Message -->
       <div v-if="apiSuccess" class="api-success">{{ apiSuccess }}</div>
-      
-      <!-- System Status -->
-      <div class="system-status">
-        系统状态: 在线 | v2.0.1
-      </div>
     </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue';
+import { ref, reactive, onMounted, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { login, register, sendVerificationCode as sendCodeApi, resetPassword, verifyCode } from '@/api/auth';
 import { useTheme } from '@/composables/useTheme';
 import { useUserStore } from '@/composables/useUserStore';
-import DynamicParticleBackground from '@/components/DynamicParticleBackground.vue';
+// 暗色字符雨背景暂时停用，代码保留
+// import MatrixBackground from '@/components/MatrixBackground.vue';
+// import StarfieldBackground from '@/components/StarfieldBackground.vue';
+import Pattern2Background from '@/components/Pattern2Background.vue';
+import BrandMark from '@/components/BrandMark.vue';
 import ThemeSwitcher from '@/components/ThemeSwitcher.vue';
 
 // 主题管理（仅保留需要的主题色）
 const { themeColors } = useTheme();
 const { initUserInfo } = useUserStore();
+
+// 浅色主题下使用深绿体系，避免亮绿底 + 近黑字造成的割裂感
+const isLightTheme = computed(() => themeColors.value.scheme === 'light');
+
+const labelBackground = computed(() =>
+  isLightTheme.value ? '#14ab6b' : themeColors.value.primary
+);
+const labelTextColor = computed(() =>
+  isLightTheme.value ? '#ffffff' : themeColors.value.buttonText
+);
+const labelShadow = computed(() =>
+  isLightTheme.value ? '0 2px 8px rgba(20, 171, 107, 0.18)' : 'none'
+);
+const secondaryButtonShadow = computed(() =>
+  isLightTheme.value
+    ? '0 4px 12px rgba(20, 171, 107, 0.22)'
+    : `0 0 10px ${themeColors.value.primary}FF, 0 0 15px ${themeColors.value.primary}80`
+);
+const primaryButtonBackground = computed(() =>
+  isLightTheme.value
+    ? 'linear-gradient(135deg, #0bc472 0%, #009a5c 100%)'
+    : `linear-gradient(135deg, ${themeColors.value.primaryBright} 0%, ${themeColors.value.primary} 100%)`
+);
+const primaryButtonTextColor = computed(() =>
+  isLightTheme.value ? '#ffffff' : themeColors.value.buttonText
+);
+const primaryButtonShadow = computed(() =>
+  isLightTheme.value ? '0 8px 20px rgba(9, 125, 79, 0.2)' : 'none'
+);
+const primaryButtonHoverShadow = computed(() =>
+  isLightTheme.value ? '0 10px 26px rgba(9, 125, 79, 0.28)' : 'none'
+);
+const accentTextColor = computed(() =>
+  isLightTheme.value ? '#0a7d4f' : themeColors.value.secondary
+);
+const inputIconColor = computed(() =>
+  isLightTheme.value ? '#12a06a' : 'var(--theme-text-muted)'
+);
 
 
 // 邮箱校验函数
@@ -453,6 +495,7 @@ const apiError = ref('');
 const apiSuccess = ref('');
 const forgotPasswordSuccess = ref(false);
 const registerSuccess = ref(false);
+const generatedAccount = ref('');
 const isVerificationPassed = ref(false);
 const canSendCode = ref(true);
 const sendCodeText = ref('发送验证码');
@@ -609,7 +652,7 @@ const validateRegisterForm = (): boolean => {
 // Forgot password validation
 const validateForgotUsername = () => {
   if (!forgotPasswordForm.username) {
-    errors.username = '请输入用户名';
+    errors.username = '请输入账户';
   } else {
     errors.username = '';
   }
@@ -771,7 +814,8 @@ const handleRegister = async () => {
   apiError.value = '';
   
   try {
-    await register(registerForm);
+    const result = await register(registerForm);
+    generatedAccount.value = result.account;
     registerSuccess.value = true;
   } catch (error: any) {
     apiError.value = error.message || '注册失败';
@@ -1026,6 +1070,14 @@ const switchToLogin = () => {
 
 
 
+.theme-switcher.position-absolute {
+  border-radius: 5px;
+}
+
+.theme-switcher.position-absolute :deep(.theme-thumb) {
+  border-radius: 5px;
+}
+
 .page-logo {
   position: absolute;
   top: 20px;
@@ -1042,8 +1094,6 @@ const switchToLogin = () => {
   height: 35px;
   position: relative;
   background-color: transparent;
-  filter: v-bind('`drop-shadow(0 0 5px ${themeColors.primary}A0)`');
-  transition: filter 0.3s ease;
 }
 
 .logo-text {
@@ -1056,32 +1106,13 @@ const switchToLogin = () => {
   transform: translateY(2px) translateX(-6px);
 }
 
-.logo-triangle::before {
-  content: '';
+.logo-triangle .triangle-shape {
   position: absolute;
-  top: 5px;
+  top: 0;
   left: 50%;
   transform: translateX(-50%);
-  width: 0;
-  height: 0;
-  border-left: 18px solid transparent;
-  border-right: 18px solid transparent;
-  border-bottom: 31px solid v-bind('themeColors.primary');
-  transition: border-bottom-color 0.3s ease;
-}
-
-.logo-triangle .inner-triangle {
-  position: absolute;
-  top: 15px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 1;
-  width: 0;
-  height: 0;
-  border-left: 9px solid transparent;
-  border-right: 9px solid transparent;
-  border-bottom: 15px solid v-bind('themeColors.background');
-  transition: border-bottom-color 0.3s ease;
+  width: 100%;
+  height: 100%;
 }
 
 .logo-text {
@@ -1093,15 +1124,17 @@ const switchToLogin = () => {
 }
 
 .login-form {
-  padding: 40px;
+  padding: 44px;
   background-color: transparent;
   border: none;
   border-radius: 0;
   box-shadow: none;
   z-index: 1;
   text-align: center;
-  min-width: 420px;
+  width: 520px;
+  min-width: 440px;
   max-width: 100%;
+  box-sizing: border-box;
 }
 
 .logo {
@@ -1114,49 +1147,15 @@ const switchToLogin = () => {
   margin: 0 auto 20px;
   position: relative;
   background-color: transparent;
-  filter: v-bind('`drop-shadow(0 0 10px ${themeColors.primary}A0)`');
-  animation: triangle-edge-glow 2s infinite;
-  transition: filter 0.3s ease;
 }
 
-@keyframes triangle-edge-glow {
-  0% {
-    filter: v-bind('`drop-shadow(0 0 10px ${themeColors.primary}A0)`');
-  }
-  50% {
-    filter: v-bind('`drop-shadow(0 0 20px ${themeColors.primary}FF) drop-shadow(0 0 30px ${themeColors.primary}80)`');
-  }
-  100% {
-    filter: v-bind('`drop-shadow(0 0 10px ${themeColors.primary}A0)`');
-  }
-}
-
-.triangle::before {
-  content: '';
+.triangle .triangle-shape {
   position: absolute;
-  top: 13px;
+  top: 0;
   left: 50%;
   transform: translateX(-50%);
-  width: 0;
-  height: 0;
-  border-left: 50px solid transparent;
-  border-right: 50px solid transparent;
-  border-bottom: 87px solid v-bind('themeColors.primary');
-  transition: border-bottom-color 0.3s ease;
-}
-
-.inner-triangle {
-  position: absolute;
-  top: 43px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 1;
-  width: 0;
-  height: 0;
-  border-left: 25px solid transparent;
-  border-right: 25px solid transparent;
-  border-bottom: 43px solid v-bind('themeColors.background');
-  transition: border-bottom-color 0.3s ease;
+  width: 100%;
+  height: 100%;
 }
 
 .logo h1 {
@@ -1185,14 +1184,14 @@ const switchToLogin = () => {
 }
 
 .form-group-header {
-  margin: 20px 0 10px;
+  margin: 23px 0 13px;
   text-align: left;
 }
 
 .form-group-header p {
   font-family: 'Rajdhani', '宋体', 'SimSun', serif;
-  font-size: 12px;
-  color: v-bind('themeColors.secondary');
+  font-size: 15px;
+  color: v-bind(accentTextColor);
   margin: 0;
   text-transform: uppercase;
   letter-spacing: 2px;
@@ -1203,7 +1202,7 @@ const switchToLogin = () => {
 .form-scroll-container {
   max-height: 200px;
   overflow-y: auto;
-  margin-bottom: 20px;
+  margin-bottom: 23px;
   width: 100%;
   box-sizing: border-box;
 }
@@ -1226,13 +1225,13 @@ const switchToLogin = () => {
 }
 
 .form-section {
-  margin-bottom: 20px;
+  margin: 0 auto 20px;
   width: 100%;
-  max-width: 350px;
+  max-width: 390px;
 }
 
 .form-group {
-  margin-bottom: 20px;
+  margin-bottom: 23px;
   text-align: left;
   display: flex;
   flex-direction: column;
@@ -1243,6 +1242,8 @@ const switchToLogin = () => {
   align-items: stretch;
   width: 100%;
   position: relative;
+  /* 固定行高：显隐密码切换时字号变化不再撑开行，避免标签与下划线错位 */
+  height: 29.8px;
 }
 
 .form-group-row::after {
@@ -1261,24 +1262,27 @@ const switchToLogin = () => {
 .form-group label {
   display: inline-block;
   font-family: 'Rajdhani', '宋体', 'SimSun', serif;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: bold;
-  color: v-bind('themeColors.buttonText');
+  color: v-bind(labelTextColor);
   text-transform: uppercase;
-  letter-spacing: 1px;
+  letter-spacing: 5px;
   transition: all 0.3s ease;
-  background-color: v-bind('themeColors.primary');
-  padding: 3px 15px;
-  border-radius: 0;
+  background-color: v-bind(labelBackground);
+  padding: 4px 18px;
+  /* 左上/右上圆角在原来 2px 基础上 +3px */
+  border-radius: 5px 5px 2px 2px;
   margin-right: 0;
-  min-width: 90px;
+  min-width: 124px;
   text-align: center;
+  white-space: nowrap;
   box-sizing: border-box;
   border-bottom: none;
-  height: 26.8px;
+  height: 29.8px;
   display: flex;
   align-items: center;
   justify-content: center;
+  box-shadow: v-bind(labelShadow);
 }
 
 .form-group .input-wrapper {
@@ -1303,7 +1307,7 @@ const switchToLogin = () => {
   top: 50%;
   transform: translateY(-50%);
   color: v-bind('themeColors.text');
-  font-size: 14px;
+  font-size: 17px;
   cursor: pointer;
   opacity: 0.7;
   transition: opacity 0.3s ease;
@@ -1324,10 +1328,10 @@ const switchToLogin = () => {
 .input-wrapper.with-button input {
   flex: 1;
   border-bottom: none;
-  padding: 3px 10px 3px 30px;
+  padding: 4px 10px 4px 30px;
   outline: none;
   transition: all 0.3s ease;
-  height: 26.8px;
+  height: 29.8px;
   box-sizing: border-box;
   transform: translateY(-1px);
 }
@@ -1338,19 +1342,20 @@ const switchToLogin = () => {
 }
 
 .send-code-button {
-  padding: 3px 15px;
-  background-color: v-bind('themeColors.primary');
+  padding: 4px 18px;
+  background-color: v-bind(labelBackground);
   border: none;
-  border-radius: 0;
-  color: v-bind('themeColors.buttonText');
+  border-radius: 2px;
+  color: v-bind(labelTextColor);
+  box-shadow: v-bind(labelShadow);
   font-family: 'Rajdhani', '宋体', 'SimSun', serif;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: bold;
   text-transform: uppercase;
   cursor: pointer;
   transition: all 0.3s ease;
   white-space: nowrap;
-  height: 26.8px;
+  height: 29.8px;
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -1358,8 +1363,8 @@ const switchToLogin = () => {
 }
 
 .send-code-button:hover {
-  background-color: v-bind('themeColors.primary');
-  box-shadow: v-bind('`0 0 10px ${themeColors.primary}FF, 0 0 15px ${themeColors.primary}80`');
+  background-color: v-bind(labelBackground);
+  box-shadow: v-bind(secondaryButtonShadow);
   transition: box-shadow 0.3s ease;
 }
 
@@ -1373,9 +1378,9 @@ const switchToLogin = () => {
 }
 
 .send-code-button:disabled {
-  background-color: v-bind('themeColors.primary');
+  background-color: v-bind(labelBackground);
   cursor: not-allowed;
-  opacity: 0.8;
+  opacity: 0.6;
 }
 
 .icon {
@@ -1383,20 +1388,21 @@ const switchToLogin = () => {
   left: 5px;
   top: 50%;
   transform: translateY(-50%);
-  color: var(--theme-text-muted);
+  color: v-bind(inputIconColor);
+  font-size: 17px;
   transition: color 0.3s ease;
 }
 
 .form-group input {
   flex: 1;
-  padding: 3px 30px 3px 30px;
+  padding: 4px 30px;
   background-color: transparent;
   border: none;
   border-bottom: none;
   border-radius: 0;
   color: var(--theme-text);
   font-family: 'Rajdhani', '宋体', 'SimSun', serif;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 500;
   transition: all 0.3s ease;
   outline: none;
@@ -1411,8 +1417,23 @@ const switchToLogin = () => {
 .form-group input::placeholder {
   color: var(--theme-text-muted);
   font-family: 'Rajdhani', '宋体', 'SimSun', serif;
-  font-size: 13px;
+  font-size: 16px;
   transition: color 0.3s ease;
+}
+
+/* 密码掩码圆点在 Rajdhani 下偏小且拥挤：只放大字号并锁定行高，避免撑高整行导致标签与输入框错位 */
+.form-group input[type='password'] {
+  font-size: 22px;
+  letter-spacing: 3px;
+  line-height: 1;
+  height: 29.8px;
+  box-sizing: border-box;
+}
+
+/* 隐藏浏览器原生的密码显示按钮（Edge/IE 的 ::-ms-reveal），避免与自定义眼睛图标重叠 */
+.form-group input::-ms-reveal,
+.form-group input::-ms-clear {
+  display: none;
 }
 
 .form-group input:focus,
@@ -1423,34 +1444,37 @@ const switchToLogin = () => {
 
 .error-message {
   font-family: 'Rajdhani', '宋体', 'SimSun', serif;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 500;
-  color: #ff0000;
+  color: #ee1863;
   margin-top: 5px;
-  margin-left: 90px;
+  margin-left: 124px;
 }
 
 .login-button {
   width: 100%;
-  padding: 12px;
-  background-color: v-bind('themeColors.primary');
+  padding: 13px;
+  background: v-bind(primaryButtonBackground);
   border: none;
-  border-radius: 2px;
-  color: v-bind('themeColors.buttonText');
+  border-radius: 5px;
+  color: v-bind(primaryButtonTextColor);
   font-family: 'Rajdhani', '宋体', 'SimSun', serif;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: bold;
   text-transform: uppercase;
+  letter-spacing: 1px;
   cursor: pointer;
   transition: all 0.3s ease;
   margin: 20px 0;
   box-sizing: border-box;
+  box-shadow: v-bind(primaryButtonShadow);
 }
 
 .login-button:hover {
-  background-color: v-bind('themeColors.primary');
-  box-shadow: v-bind('`0 0 10px ${themeColors.primary}FF, 0 0 15px ${themeColors.primary}80`');
-  transition: box-shadow 0.3s ease;
+  background: v-bind(primaryButtonBackground);
+  box-shadow: v-bind(primaryButtonHoverShadow);
+  transform: translateY(-1px);
+  transition: box-shadow 0.3s ease, transform 0.3s ease;
 }
 
 .login-button i {
@@ -1464,13 +1488,13 @@ const switchToLogin = () => {
 
 .login-button:active {
   transform: translateY(2px);
-  box-shadow: 0 0 5px v-bind('`rgba(${themeColors.primary.replace("#", "").match(/.{2}/g)?.join(", ")}, 0.5)`');
+  box-shadow: none;
 }
 
 .login-button:disabled {
-  background-color: v-bind('themeColors.primary');
+  background: v-bind(primaryButtonBackground);
   cursor: not-allowed;
-  opacity: 0.8;
+  opacity: 0.6;
 }
 
 .form-footer {
@@ -1478,35 +1502,40 @@ const switchToLogin = () => {
   justify-content: space-between;
   align-items: center;
   font-family: 'Rajdhani', '宋体', 'SimSun', serif;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 500;
 }
 
 .forgot-password {
-  color: v-bind('themeColors.secondary');
+  color: v-bind('themeColors.primary');
   cursor: pointer;
-  transition: color 0.3s ease;
+  transition: color 0.3s ease, opacity 0.3s ease;
 }
 
 .switch-mode {
-  color: v-bind('themeColors.secondary');
+  color: v-bind('themeColors.primary');
   cursor: pointer;
   text-decoration: underline;
-  transition: color 0.3s ease;
+  transition: color 0.3s ease, opacity 0.3s ease;
+}
+
+.forgot-password:hover,
+.switch-mode:hover {
+  opacity: 0.8;
 }
 
 .api-error {
   font-family: 'Rajdhani', '宋体', 'SimSun', serif;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 500;
-  color: #ff0000;
+  color: #ee1863;
   margin: 10px 0;
   animation: blink 1s infinite;
 }
 
 .api-success {
   font-family: 'Rajdhani', '宋体', 'SimSun', serif;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 500;
   color: v-bind('themeColors.primaryText');
   margin: 10px 0;
@@ -1517,16 +1546,6 @@ const switchToLogin = () => {
 @keyframes blink {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.5; }
-}
-
-.system-status {
-  font-family: 'Rajdhani', '宋体', 'SimSun', serif;
-  font-size: 11px;
-  font-weight: 500;
-  color: v-bind('themeColors.primaryText');
-  margin-top: 20px;
-  letter-spacing: 1px;
-  transition: color 0.3s ease;
 }
 
 .success-message {
@@ -1565,6 +1584,16 @@ const switchToLogin = () => {
   color: v-bind('themeColors.primaryText');
   margin: 0 0 20px;
   transition: color 0.3s ease;
+}
+
+.success-message .generated-account {
+  margin-top: -8px;
+  letter-spacing: 1px;
+}
+
+.success-message .generated-account strong {
+  color: v-bind('themeColors.primaryText');
+  font-size: 14px;
 }
 
 .success-icon {
@@ -1611,6 +1640,10 @@ const switchToLogin = () => {
     margin-right: 0;
     width: 100%;
     text-align: left;
+  }
+  
+  .error-message {
+    margin-left: 0;
   }
   
   .input-wrapper {
@@ -1675,19 +1708,9 @@ const switchToLogin = () => {
     width: 80px;
     height: 80px;
   }
-  
-  .triangle::before {
-    top: 10px;
-    border-left: 40px solid transparent;
-    border-right: 40px solid transparent;
-    border-bottom: 69px solid v-bind('themeColors.primary');
-  }
-  
-  .inner-triangle {
-    top: 34px;
-    border-left: 20px solid transparent;
-    border-right: 20px solid transparent;
-    border-bottom: 34px solid var(--theme-background);
+
+  .triangle .triangle-shape {
+    top: 0;
   }
 }
 </style>

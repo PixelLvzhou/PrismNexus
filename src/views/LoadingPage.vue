@@ -4,7 +4,7 @@
     <div class="loading-content">
       <div class="logo">
         <div class="triangle">
-          <div class="inner-triangle"></div>
+          <BrandMark class="triangle-shape" />
         </div>
         <h1>
           <span :style="{ color: themeColors.text }">Secure</span>
@@ -46,6 +46,7 @@ import { ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useTheme } from '@/composables/useTheme';
 import DynamicParticleBackground from '@/components/DynamicParticleBackground.vue';
+import BrandMark from '@/components/BrandMark.vue';
 
 const router = useRouter();
 const { themeColors } = useTheme();
@@ -99,46 +100,15 @@ onMounted(() => {
   margin: 0 auto 20px;
   position: relative;
   background-color: transparent;
-  filter: v-bind('`drop-shadow(0 0 10px ${themeColors.primary}A0)`');
-  animation: triangle-edge-glow 2s infinite;
 }
 
-@keyframes triangle-edge-glow {
-  0% {
-    filter: v-bind('`drop-shadow(0 0 10px ${themeColors.primary}A0)`');
-  }
-  50% {
-    filter: v-bind('`drop-shadow(0 0 20px ${themeColors.primary}FF) drop-shadow(0 0 30px ${themeColors.primary}80)`');
-  }
-  100% {
-    filter: v-bind('`drop-shadow(0 0 10px ${themeColors.primary}A0)`');
-  }
-}
-
-.triangle::before {
-  content: '';
+.triangle .triangle-shape {
   position: absolute;
-  top: 13px;
+  top: 0;
   left: 50%;
   transform: translateX(-50%);
-  width: 0;
-  height: 0;
-  border-left: 50px solid transparent;
-  border-right: 50px solid transparent;
-  border-bottom: 87px solid v-bind('themeColors.primary');
-}
-
-.inner-triangle {
-  position: absolute;
-  top: 43px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 1;
-  width: 0;
-  height: 0;
-  border-left: 25px solid transparent;
-  border-right: 25px solid transparent;
-  border-bottom: 43px solid v-bind('themeColors.background');
+  width: 100%;
+  height: 100%;
 }
 
 .logo h1 {
@@ -294,20 +264,6 @@ onMounted(() => {
   .triangle {
     width: 80px;
     height: 80px;
-  }
-  
-  .triangle::before {
-    top: 10px;
-    border-left: 40px solid transparent;
-    border-right: 40px solid transparent;
-    border-bottom: 69px solid v-bind('themeColors.primary');
-  }
-  
-  .inner-triangle {
-    top: 34px;
-    border-left: 20px solid transparent;
-    border-right: 20px solid transparent;
-    border-bottom: 34px solid v-bind('themeColors.background');
   }
 }
 </style>
