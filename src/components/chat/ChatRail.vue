@@ -1,7 +1,7 @@
 <template>
   <aside class="chat-rail">
     <div class="rail-profile">
-      <ChatAvatar :user="currentUser" :size="40" />
+      <ChatAvatar :user="currentUser" :size="46" />
     </div>
 
     <nav class="rail-nav">
@@ -70,11 +70,11 @@ const goSettings = () => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 18px;
+  gap: 20px;
   position: relative;
   z-index: 10;
-  width: 68px;
-  padding: 16px 0;
+  width: 76px;
+  padding: 18px 0;
   flex-shrink: 0;
   background: var(--chat-rail-bg);
   border-right: 1px solid var(--theme-border);
@@ -106,8 +106,8 @@ const goSettings = () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
+  width: 54px;
+  height: 54px;
   padding: 0;
   border: none;
   background: transparent;
@@ -137,8 +137,8 @@ const goSettings = () => {
 }
 
 .rail-btn svg {
-  width: 24px;
-  height: 24px;
+  width: 27px;
+  height: 27px;
   fill: currentColor;
 }
 
@@ -152,7 +152,7 @@ const goSettings = () => {
   border-radius: 3px;
   background: rgba(0, 0, 0, 0.78);
   color: #fff;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.2;
   white-space: nowrap;
   opacity: 0;
@@ -167,18 +167,18 @@ const goSettings = () => {
 
 .rail-badge {
   position: absolute;
-  top: 4px;
-  right: 4px;
+  top: 5px;
+  right: 5px;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 4px;
-  border-radius: 8px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
   background: var(--theme-primary);
   color: var(--theme-button-text);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   line-height: 1;
 }

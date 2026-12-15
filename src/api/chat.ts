@@ -3,6 +3,7 @@ import request from '@/utils/request';
 export interface ChatFriend {
   id: number;
   username: string;
+  account?: string;
   avatar_url: string;
   bio: string;
   role: string;

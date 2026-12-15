@@ -34,6 +34,16 @@ const routes: Array<RouteRecordRaw> = [
         component: () => import("@/views/ChatRoom.vue"),
       },
       {
+        path: "toolbox",
+        name: "HomeToolbox",
+        component: () => import("@/views/Toolbox.vue"),
+      },
+      {
+        path: "toolbox/file-editor",
+        name: "HomeFileEditor",
+        component: () => import("@/views/tools/FileEditor.vue"),
+      },
+      {
         path: ":routePath(.*)*",
         name: "HomeChild",
         component: () => import("@/views/Dashboard.vue"),

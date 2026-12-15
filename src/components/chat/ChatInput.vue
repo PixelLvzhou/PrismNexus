@@ -399,7 +399,7 @@ const handleKeydown = (event: KeyboardEvent) => {
 <style scoped>
 .chat-input {
   position: relative;
-  padding: 12px 16px 14px;
+  padding: 14px 18px 16px;
   border-top: 1px solid var(--theme-border);
   background: var(--chat-input-bg);
   flex-shrink: 0;
@@ -409,9 +409,9 @@ const handleKeydown = (event: KeyboardEvent) => {
   position: relative;
   display: flex;
   flex-direction: column;
-  min-height: 142px;
+  min-height: 156px;
   border: 1px solid var(--theme-border);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--chat-input-bg);
   transition: border-color 0.2s ease;
 }
@@ -423,14 +423,14 @@ const handleKeydown = (event: KeyboardEvent) => {
 .message-input {
   flex: 1;
   width: 100%;
-  min-height: 96px;
-  max-height: 200px;
-  padding: 14px 16px 6px;
+  min-height: 106px;
+  max-height: 220px;
+  padding: 16px 18px 8px;
   border: none;
   background: transparent;
   color: var(--theme-text);
   font-family: inherit;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.6;
   resize: none;
   outline: none;
@@ -452,8 +452,8 @@ const handleKeydown = (event: KeyboardEvent) => {
 
 .image-preview img {
   display: block;
-  width: 96px;
-  height: 96px;
+  width: 108px;
+  height: 108px;
   object-fit: cover;
   border: 1px solid var(--theme-border);
   border-radius: 6px;
@@ -467,14 +467,14 @@ const handleKeydown = (event: KeyboardEvent) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   padding: 0;
   border: none;
   border-radius: 50%;
   background: rgba(0, 0, 0, 0.65);
   color: #fff;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1;
   cursor: pointer;
 }
@@ -500,14 +500,14 @@ const handleKeydown = (event: KeyboardEvent) => {
 
 .quote-bar-name {
   color: var(--theme-text-muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.3;
 }
 
 .quote-bar-text {
   overflow: hidden;
   color: var(--theme-text);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.4;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -515,14 +515,14 @@ const handleKeydown = (event: KeyboardEvent) => {
 
 .quote-bar-close {
   flex-shrink: 0;
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   padding: 0;
   border: none;
   border-radius: 4px;
   background: transparent;
   color: var(--theme-text-muted);
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1;
   cursor: pointer;
 }
@@ -536,7 +536,7 @@ const handleKeydown = (event: KeyboardEvent) => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 2px 10px 10px;
+  padding: 4px 12px 12px;
 }
 
 .toolbar-left,
@@ -550,8 +550,8 @@ const handleKeydown = (event: KeyboardEvent) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 36px;
+  height: 36px;
   padding: 0;
   border: none;
   border-radius: 5px;
@@ -573,20 +573,20 @@ const handleKeydown = (event: KeyboardEvent) => {
 }
 
 .tool-btn svg {
-  width: 19px;
-  height: 19px;
+  width: 22px;
+  height: 22px;
   fill: currentColor;
 }
 
 .send-btn {
-  height: 30px;
-  padding: 0 18px;
+  height: 36px;
+  padding: 0 22px;
   border: 1px solid var(--theme-primary);
-  border-radius: 5px;
+  border-radius: 6px;
   background: var(--theme-primary);
   color: var(--theme-button-text);
   font-family: inherit;
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
   transition: opacity 0.2s ease, background 0.2s ease;
 }
@@ -605,9 +605,9 @@ const handleKeydown = (event: KeyboardEvent) => {
 .emoji-panel {
   position: absolute;
   left: 8px;
-  bottom: 48px;
+  bottom: 56px;
   z-index: 10;
-  width: 328px;
+  width: 360px;
   overflow: hidden;
   border: 1px solid var(--theme-border);
   border-radius: 8px;
@@ -625,14 +625,14 @@ const handleKeydown = (event: KeyboardEvent) => {
 
 .emoji-tab {
   flex: 1;
-  height: 26px;
+  height: 30px;
   padding: 0;
   border: none;
   border-radius: 4px;
   background: transparent;
   color: var(--theme-text-muted);
   font-family: inherit;
-  font-size: 12px;
+  font-size: 13px;
   cursor: pointer;
 }
 
@@ -658,13 +658,13 @@ const handleKeydown = (event: KeyboardEvent) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   border: none;
   border-radius: 4px;
   background: transparent;
-  font-size: 21px;
+  font-size: 23px;
   line-height: 1;
   cursor: pointer;
   transition: background 0.15s ease, transform 0.15s ease;

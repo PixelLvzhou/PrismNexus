@@ -29,6 +29,12 @@ export default defineConfig({
         changeOrigin: true,
         ws: true,
       },
+      // PDF 编辑服务（Python + PyMuPDF），独立进程运行在 8000
+      '/pdf-api': {
+        target: 'http://127.0.0.1:8000',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/pdf-api/, ''),
+      },
     },
   },
   build: {

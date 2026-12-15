@@ -15,7 +15,7 @@
       </button>
     </div>
     
-    <div class="theme-menu" @mouseenter="openThemeMenu" @mouseleave="closeThemeMenu">
+    <div class="theme-menu">
       <button ref="themeTrigger" class="action-btn theme-trigger" @click.stop="toggleThemeMenu" aria-label="切换主题">
         <svg v-if="isDarkTheme" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="32" height="32">
           <path d="M12 2a10 10 0 1 0 10 10c0-.46-.04-.92-.1-1.36a7 7 0 0 1-9.54-9.54C12.92 2.04 12.46 2 12 2z"/>
@@ -85,22 +85,6 @@ const showThemeMenu = ref(false);
 const themeTrigger = ref<HTMLElement | null>(null);
 
 const isDarkTheme = computed(() => currentTheme.value === '安全辉光');
-
-let themeMenuTimer: number | null = null;
-
-const openThemeMenu = () => {
-  if (themeMenuTimer) {
-    clearTimeout(themeMenuTimer);
-    themeMenuTimer = null;
-  }
-  showThemeMenu.value = true;
-};
-
-const closeThemeMenu = () => {
-  themeMenuTimer = window.setTimeout(() => {
-    showThemeMenu.value = false;
-  }, 200);
-};
 
 const toggleThemeMenu = () => {
   showThemeMenu.value = !showThemeMenu.value;
@@ -191,9 +175,6 @@ onMounted(async () => {
 
 onUnmounted(() => {
   document.removeEventListener('click', handleClickOutside);
-  if (themeMenuTimer) {
-    clearTimeout(themeMenuTimer);
-  }
 });
 </script>
 

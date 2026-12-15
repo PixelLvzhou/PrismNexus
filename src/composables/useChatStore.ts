@@ -36,6 +36,7 @@ export type ChatMode = 'messages' | 'contacts';
 export interface ChatUser {
   id: number;
   username: string;
+  account?: string;
   avatar_url: string | null;
   online: boolean;
   remark?: string;
@@ -134,8 +135,14 @@ const filteredConversations = computed(() => {
   return ordered.filter((item) => {
     const title = item.title.toLowerCase();
     const peerName = item.peer?.username.toLowerCase() || '';
+    const peerAccount = item.peer?.account?.toLowerCase() || '';
     const lastMessage = item.lastMessage.toLowerCase();
-    return title.includes(keyword) || peerName.includes(keyword) || lastMessage.includes(keyword);
+    return (
+      title.includes(keyword) ||
+      peerName.includes(keyword) ||
+      peerAccount.includes(keyword) ||
+      lastMessage.includes(keyword)
+    );
   });
 });
 
@@ -143,7 +150,12 @@ const filteredContacts = computed(() => {
   const keyword = normalize(searchQuery.value);
   const ordered = [...contacts.value].sort((a, b) => a.username.localeCompare(b.username, 'zh-CN'));
   if (!keyword) return ordered;
-  return ordered.filter(item => item.username.toLowerCase().includes(keyword));
+  return ordered.filter(
+    item =>
+      item.username.toLowerCase().includes(keyword) ||
+      (item.account || '').toLowerCase().includes(keyword) ||
+      (item.remark || '').toLowerCase().includes(keyword)
+  );
 });
 
 const selectedFriend = computed(
@@ -205,6 +217,7 @@ const setChatError = (message: string) => {
 const toChatUser = (friend: ChatFriend): ChatUser => ({
   id: friend.id,
   username: friend.username,
+  account: friend.account || '',
   avatar_url: friend.avatar_url || null,
   online: !!friend.online,
   bio: friend.bio || '',
@@ -351,8 +364,10 @@ const openChatWith = async (user: ChatUser) => {
     mode.value = 'messages';
     searchQuery.value = '';
     selectConversation(conversation.id);
+    return true;
   } catch (error: any) {
     setChatError(error.message || '打开会话失败');
+    return false;
   }
 };
 
@@ -657,7 +672,7 @@ const removeGroupMemberChat = async (conversationId: number, userId: number) => 
   }
 };
 
-const deleteConversation = async (conversationId: number) => {
+const hideConversation = async (conversationId: number) => {
   try {
     await deleteConversationApi(conversationId);
     const conversation = conversations.value.find(item => item.id === conversationId);
@@ -674,7 +689,7 @@ const deleteConversation = async (conversationId: number) => {
     }
     return true;
   } catch (error: any) {
-    setChatError(error.message || '删除会话失败');
+    setChatError(error.message || '隐藏会话失败');
     return false;
   }
 };
@@ -696,6 +711,12 @@ const clearChatHistory = async (conversationId: number) => {
     setChatError(error.message || '清空聊天记录失败');
     return false;
   }
+};
+
+const deleteConversation = async (conversationId: number) => {
+  const cleared = await clearChatHistory(conversationId);
+  if (!cleared) return false;
+  return hideConversation(conversationId);
 };
 
 const acceptRequest = async (id: number) => {
@@ -835,6 +856,7 @@ export function useChatStore() {
     updateGroupAvatarChat,
     updateGroupAnnouncementChat,
     removeGroupMemberChat,
+    hideConversation,
     deleteConversation,
     clearChatHistory,
     currentUserId,

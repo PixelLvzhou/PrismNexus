@@ -25,9 +25,9 @@ export const register = async (userData: {
   confirmPassword: string;
   email: string;
   code: string;
-}): Promise<void> => {
+}): Promise<{ account: string }> => {
   try {
-    const data = await request<any>('/api/auth/register', {
+    const data = await request<{ account?: string; token?: string }>('/api/auth/register', {
       method: 'POST',
       body: userData,
       auth: false,
@@ -36,6 +36,7 @@ export const register = async (userData: {
     if (data.token) {
       localStorage.setItem('token', data.token);
     }
+    return { account: data.account || '' };
   } catch (error: any) {
     throw new Error(error.message || 'Registration failed');
   }

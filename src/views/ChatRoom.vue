@@ -75,19 +75,24 @@ onUnmounted(() => {
   backdrop-filter: blur(12px);
 }
 
+:global(html[data-theme="dark"] .chat-page) {
+  background: transparent;
+  backdrop-filter: none;
+}
+
 @media (max-width: 1200px) {
   .chat-page :deep(.list-panel) {
-    width: 300px;
+    width: 320px;
   }
 }
 
 @media (max-width: 900px) {
   .chat-page :deep(.list-panel) {
-    width: 260px;
+    width: 280px;
   }
 
   .chat-page :deep(.chat-rail) {
-    width: 56px;
+    width: 64px;
   }
 }
 </style>

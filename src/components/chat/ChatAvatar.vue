@@ -74,8 +74,8 @@ const avatarStyle = computed(() => ({
   position: absolute;
   right: -1px;
   bottom: -1px;
-  width: 10px;
-  height: 10px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   border: 2px solid var(--theme-surface);
   background: var(--theme-text-muted);

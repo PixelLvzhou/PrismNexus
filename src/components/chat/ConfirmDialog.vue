@@ -100,7 +100,7 @@ const close = () => {
   width: 15px;
   height: 15px;
   margin: 0;
-  accent-color: #00c375;
+  accent-color: var(--theme-primary);
   cursor: pointer;
 }
 

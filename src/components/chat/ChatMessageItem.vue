@@ -11,7 +11,7 @@
     <ChatAvatar
       v-if="showAvatar"
       :user="sender"
-      :size="34"
+      :size="40"
       class="message-avatar"
     />
     <span v-else class="avatar-space"></span>
@@ -23,6 +23,7 @@
         <img
           :src="message.content"
           alt="图片消息"
+          @load="emit('image-load')"
           @click="openPreview"
         />
       </div>
@@ -75,6 +76,8 @@ const props = defineProps<{
   readStatus?: 'read' | 'unread';
   quote?: { senderName: string; type: ChatMessage['type']; content: string };
 }>();
+
+const emit = defineEmits(['image-load']);
 
 const { quoteMessage, recallMessage } = useChatStore();
 
@@ -164,15 +167,15 @@ const handleMenuSelect = async (key: string) => {
 .system-message {
   margin: 12px 0;
   color: var(--theme-text-muted);
-  font-size: 12px;
+  font-size: 13px;
   text-align: center;
 }
 
 .message-row {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  margin-bottom: 10px;
+  gap: 12px;
+  margin-bottom: 12px;
 }
 
 .message-row.own {
@@ -180,7 +183,7 @@ const handleMenuSelect = async (key: string) => {
 }
 
 .avatar-space {
-  width: 34px;
+  width: 40px;
   flex-shrink: 0;
 }
 
@@ -199,11 +202,11 @@ const handleMenuSelect = async (key: string) => {
 
 .message-bubble {
   position: relative;
-  padding: 9px 12px;
+  padding: 10px 14px;
   color: var(--theme-text);
   background: var(--theme-bubble);
-  border-radius: 6px;
-  font-size: 13px;
+  border-radius: 8px;
+  font-size: 15px;
   line-height: 1.6;
 }
 
@@ -216,13 +219,13 @@ const handleMenuSelect = async (key: string) => {
 .message-bubble::before {
   content: '';
   position: absolute;
-  top: 12px;
-  left: -5px;
+  top: 14px;
+  left: -6px;
   width: 0;
   height: 0;
-  border-top: 5px solid transparent;
-  border-bottom: 5px solid transparent;
-  border-right: 5px solid var(--theme-bubble);
+  border-top: 6px solid transparent;
+  border-bottom: 6px solid transparent;
+  border-right: 6px solid var(--theme-bubble);
 }
 
 .message-row.own .message-bubble {
@@ -232,9 +235,9 @@ const handleMenuSelect = async (key: string) => {
 
 .message-row.own .message-bubble::before {
   left: auto;
-  right: -5px;
+  right: -6px;
   border-right: none;
-  border-left: 5px solid var(--theme-primary);
+  border-left: 6px solid var(--theme-primary);
 }
 
 .image-bubble {
@@ -245,16 +248,16 @@ const handleMenuSelect = async (key: string) => {
 
 .image-bubble img {
   display: block;
-  max-width: 220px;
-  max-height: 260px;
-  min-width: 72px;
+  max-width: 240px;
+  max-height: 280px;
+  min-width: 80px;
   object-fit: cover;
   cursor: zoom-in;
 }
 
 .sender-name {
   color: var(--theme-text-muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.2;
 }
 
@@ -266,12 +269,12 @@ const handleMenuSelect = async (key: string) => {
 
 .message-time {
   color: var(--theme-text-muted);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .read-status {
   color: var(--theme-text-muted);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .read-status.read {
@@ -282,10 +285,10 @@ const handleMenuSelect = async (key: string) => {
   display: flex;
   align-items: baseline;
   max-width: 100%;
-  padding: 0 6px;
+  padding: 0 7px;
   border-left: 2px solid rgba(140, 140, 140, 0.45);
   color: var(--theme-text-muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
   overflow: hidden;
 }

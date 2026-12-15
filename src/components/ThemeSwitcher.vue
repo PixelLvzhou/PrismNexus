@@ -85,8 +85,8 @@ const selectTheme = (theme: ThemeName, event: MouseEvent) => {
 
 .theme-thumb-light {
   transform: translateX(38px);
-  border-color: rgba(3, 220, 108, 0.65);
-  box-shadow: 0 0 10px rgba(3, 220, 108, 0.35);
+  border-color: rgba(14, 166, 107, 0.6);
+  box-shadow: 0 0 10px rgba(14, 166, 107, 0.32);
 }
 
 .theme-option {
@@ -122,7 +122,7 @@ const selectTheme = (theme: ThemeName, event: MouseEvent) => {
 }
 
 .theme-option-light.active {
-  color: #03dc6c;
-  filter: drop-shadow(0 0 4px rgba(3, 220, 108, 0.5));
+  color: #0a7d4f;
+  filter: drop-shadow(0 0 4px rgba(14, 166, 107, 0.45));
 }
 </style>

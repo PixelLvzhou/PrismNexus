@@ -82,13 +82,13 @@ const choose = (key: string) => {
 .menu-item {
   display: block;
   width: 100%;
-  height: 36px;
-  padding: 0 14px;
+  height: 40px;
+  padding: 0 16px;
   border: none;
   background: transparent;
   color: var(--theme-text);
   font-family: inherit;
-  font-size: 13px;
+  font-size: 14px;
   text-align: left;
   cursor: pointer;
 }
