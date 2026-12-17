@@ -173,6 +173,13 @@
       @confirm="saveChanges" 
       @update:visible="showConfirmDialog = $event" 
     />
+
+    <AvatarCropDialog
+      :visible="showCropDialog"
+      :source="cropSource"
+      @confirm="handleCropConfirm"
+      @cancel="handleCropCancel"
+    />
   </div>
 </template>
 
@@ -183,6 +190,7 @@ import { useTheme } from '@/composables/useTheme';
 import DynamicParticleBackground from '@/components/DynamicParticleBackground.vue';
 import DecorationCanvas from '@/components/DecorationCanvas.vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
+import AvatarCropDialog, { type AvatarCropParams } from '@/components/AvatarCropDialog.vue';
 import ToggleSwitch from '@/components/ToggleSwitch.vue';
 import Loader from '@/components/Loader.vue';
 
@@ -215,6 +223,15 @@ const isSaving = ref(false);
 const showConfirmDialog = ref(false);
 const fileInputRef = ref<HTMLInputElement | null>(null);
 const avatarChanged = ref(false);
+const showCropDialog = ref(false);
+const cropSource = ref<string | null>(null);
+// 待提交给后端的原图与裁剪区域参数
+const pendingAvatarSource = ref<string | null>(null);
+const pendingAvatarCrop = ref<AvatarCropParams | null>(null);
+
+// 头像原图大小与上传前缩放上限（降低传输体积，坐标仍按缩放后的原图计算）
+const MAX_AVATAR_FILE_SIZE = 6 * 1024 * 1024;
+const MAX_SOURCE_EDGE = 1920;
 
 const formErrors = reactive<FormErrors>({
   username: '',
@@ -356,21 +373,84 @@ const triggerFileInput = () => {
   fileInputRef.value?.click();
 };
 
+const readFileAsDataUrl = (file: File): Promise<string | null> =>
+  new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : null);
+    reader.onerror = () => resolve(null);
+    reader.readAsDataURL(file);
+  });
+
+// 超大图片先等比压缩，保证请求体积可控且不影响裁剪坐标计算
+const shrinkSourceImage = (dataUrl: string): Promise<string> =>
+  new Promise((resolve) => {
+    const image = new Image();
+    image.onload = () => {
+      const maxEdge = Math.max(image.naturalWidth, image.naturalHeight);
+      if (maxEdge <= MAX_SOURCE_EDGE) {
+        resolve(dataUrl);
+        return;
+      }
+
+      const ratio = MAX_SOURCE_EDGE / maxEdge;
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(image.naturalWidth * ratio);
+      canvas.height = Math.round(image.naturalHeight * ratio);
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        resolve(dataUrl);
+        return;
+      }
+
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+      resolve(canvas.toDataURL('image/jpeg', 0.92));
+    };
+    image.onerror = () => resolve(dataUrl);
+    image.src = dataUrl;
+  });
+
 const handleImageUpload = async (event: Event) => {
   const target = event.target as HTMLInputElement;
   const file = target.files?.[0];
+  target.value = '';
   
   if (!file) return;
 
-  const reader = new FileReader();
-  reader.onload = (e) => {
-    const result = e.target?.result as string;
-    userInfo.avatar = result;
-    formData.avatar = result;
-    avatarChanged.value = true;
-    hasChanges.value = true;
-  };
-  reader.readAsDataURL(file);
+  if (!file.type.startsWith('image/')) {
+    saveError.value = '请选择图片文件';
+    return;
+  }
+
+  if (file.size > MAX_AVATAR_FILE_SIZE) {
+    saveError.value = '图片大小不能超过 6MB';
+    return;
+  }
+
+  saveError.value = '';
+  const dataUrl = await readFileAsDataUrl(file);
+  if (!dataUrl) {
+    saveError.value = '图片读取失败，请更换图片重试';
+    return;
+  }
+
+  cropSource.value = await shrinkSourceImage(dataUrl);
+  showCropDialog.value = true;
+};
+
+// 确认裁剪后先本地预览，真正保存时再把原图与裁剪参数提交给后端
+const handleCropConfirm = ({ dataUrl, crop }: { dataUrl: string; crop: AvatarCropParams }) => {
+  formData.avatar = dataUrl;
+  userInfo.avatar = dataUrl;
+  pendingAvatarSource.value = cropSource.value;
+  pendingAvatarCrop.value = crop;
+  avatarChanged.value = true;
+  hasChanges.value = true;
+  showCropDialog.value = false;
+};
+
+const handleCropCancel = () => {
+  showCropDialog.value = false;
 };
 
 const fetchUserInfo = async () => {
@@ -440,6 +520,7 @@ const saveChanges = async () => {
       account?: string;
       bio?: string;
       avatar_base64?: string;
+      avatar_crop?: AvatarCropParams;
     } = {};
     
     if (formData.username !== userInfo.username) {
@@ -452,7 +533,11 @@ const saveChanges = async () => {
       updateData.bio = formData.bio;
     }
     if (avatarChanged.value && formData.avatar) {
-      updateData.avatar_base64 = formData.avatar;
+      // 后端依据裁剪参数从原图生成最终头像文件
+      updateData.avatar_base64 = pendingAvatarSource.value || formData.avatar;
+      if (pendingAvatarCrop.value) {
+        updateData.avatar_crop = pendingAvatarCrop.value;
+      }
     }
 
     const response = await fetch('/api/auth/update-profile', {
