@@ -1,1 +1,0 @@
-import{u as e}from"./index-C8-EPChL.js";var t=`/api/navigation`;const n=async()=>await e(`${t}/menu`,{method:`GET`}),r=async n=>await e(`${t}/menu`,{method:`POST`,body:{navigation_id:n}}),i=async n=>await e(`${t}/menu/${n}`,{method:`DELETE`}),a=async(n,r)=>await e(`${t}/menu/${n}/sort`,{method:`PUT`,body:{direction:r}});export{a as i,n,i as r,r as t};
