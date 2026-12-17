@@ -17,6 +17,7 @@
               type="text"
               placeholder="输入绿洲・Handle"
               spellcheck="false"
+              @input="directUser = null"
               @keydown.enter="runSearch"
             />
             <button v-if="keyword" class="clear-btn" title="清空" @click="clearKeyword">×</button>
@@ -40,7 +41,6 @@
                 <span class="result-status">{{ result.online ? '在线' : '离线' }}</span>
               </div>
             </div>
-            <div class="result-divider"></div>
             <label v-if="canAddContact(result.id)" class="verify-field">
               <span class="verify-label">验证信息</span>
               <input
@@ -85,6 +85,8 @@ import Loader from '@/components/Loader.vue';
 
 const props = defineProps<{
   visible: boolean;
+  /** 从聊天详情打开时直接定位当前对象，仍保留搜索与验证信息流程 */
+  targetUser?: ChatUser | null;
 }>();
 
 const emit = defineEmits<{
@@ -107,8 +109,9 @@ const keyword = ref('');
 const searched = ref(false);
 const sendingId = ref<number | null>(null);
 const verifyMessage = ref('');
+const directUser = ref<ChatUser | null>(null);
 
-const result = computed<ChatUser | null>(() => candidateUsers.value[0] || null);
+const result = computed<ChatUser | null>(() => directUser.value || candidateUsers.value[0] || null);
 
 watch(keyword, () => {
   searched.value = false;
@@ -123,7 +126,8 @@ watch(result, () => {
 
 watch(() => props.visible, (visible) => {
   if (visible) {
-    keyword.value = '';
+    directUser.value = props.targetUser || null;
+    keyword.value = props.targetUser?.account || props.targetUser?.username || '';
     searched.value = false;
     verifyMessage.value = '';
     clearCandidates();
@@ -133,6 +137,7 @@ watch(() => props.visible, (visible) => {
 const runSearch = async () => {
   const value = keyword.value.trim();
   if (!value || candidateLoading.value) return;
+  directUser.value = null;
   searched.value = false;
   await searchCandidates(value);
   searched.value = true;
@@ -140,6 +145,7 @@ const runSearch = async () => {
 
 const clearKeyword = () => {
   keyword.value = '';
+  directUser.value = null;
   searched.value = false;
   clearCandidates();
 };
@@ -179,20 +185,22 @@ const sendRequest = async (user: ChatUser) => {
   align-items: center;
   justify-content: center;
   background: var(--theme-overlay);
-  backdrop-filter: blur(4px);
 }
 
 .add-dialog {
+  /* teleport 到 body 后不再继承聊天页的 4px 圆角，这里重新声明 */
+  --theme-radius: 4px;
+
   display: flex;
   flex-direction: column;
   width: 420px;
   height: 440px;
   max-height: 80vh;
   overflow: hidden;
-  border: 1px solid var(--theme-border);
-  border-radius: 10px;
-  background: var(--theme-surface);
-  box-shadow: var(--theme-shadow);
+  border: 1px solid var(--theme-panel-border);
+  border-radius: var(--theme-radius);
+  background: var(--theme-panel-surface);
+  box-shadow: var(--theme-shadow-l4);
 }
 
 .dialog-head {
@@ -200,8 +208,7 @@ const sendRequest = async (user: ChatUser) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 14px 20px;
-  border-bottom: 1px solid var(--theme-border);
+  padding: 16px 20px;
 }
 
 .dialog-head h3 {
@@ -235,7 +242,7 @@ const sendRequest = async (user: ChatUser) => {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 16px 20px 8px;
+  padding: 0 20px 8px;
 }
 
 .search-box {
@@ -246,14 +253,9 @@ const sendRequest = async (user: ChatUser) => {
   min-width: 0;
   height: 38px;
   padding: 0 10px;
-  border: 1px solid var(--theme-border);
-  border-radius: 6px;
-  background: var(--chat-dialog-muted);
-  transition: border-color 0.2s ease;
-}
-
-.search-box:focus-within {
-  border-color: var(--theme-primary);
+  border: none;
+  border-radius: var(--theme-radius);
+  background: var(--chat-search-bg);
 }
 
 .search-icon {
@@ -298,18 +300,18 @@ const sendRequest = async (user: ChatUser) => {
   flex-shrink: 0;
   padding: 0;
   border: none;
-  border-radius: 6px;
-  background: var(--theme-primary);
-  color: #fff;
+  border-radius: var(--theme-radius);
+  background: var(--theme-gradient-primary);
+  color: var(--theme-button-text);
   font-family: inherit;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: opacity 0.2s ease;
+  transition: background 0.2s ease, opacity 0.2s ease;
 }
 
 .search-btn:hover:not(:disabled) {
-  opacity: 0.88;
+  background: var(--theme-gradient-primary-hover);
 }
 
 .search-btn:disabled {
@@ -329,8 +331,9 @@ const sendRequest = async (user: ChatUser) => {
   flex-direction: column;
   gap: 14px;
   padding: 16px;
-  border-radius: 8px;
-  background: var(--chat-dialog-muted);
+  border: 1px solid var(--theme-panel-border);
+  border-radius: var(--theme-radius);
+  background: transparent;
 }
 
 .result-main {
@@ -368,38 +371,33 @@ const sendRequest = async (user: ChatUser) => {
   font-size: 12px;
 }
 
-.result-divider {
-  height: 1px;
-  background: var(--theme-border);
-}
-
 .add-btn {
   height: 34px;
-  border: 1px solid var(--theme-border);
-  border-radius: 6px;
-  background: var(--theme-surface);
+  border: none;
+  border-radius: var(--theme-radius);
+  background: var(--theme-surface-muted);
   color: var(--theme-text);
   font-family: inherit;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 0.2s ease, color 0.2s ease;
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
 .add-btn:hover:not(:disabled) {
-  border-color: var(--theme-primary);
-  color: var(--theme-primary-text);
+  background: var(--theme-hover);
+  color: var(--theme-text);
 }
 
 .add-btn.primary {
-  border-color: var(--theme-primary);
-  background: var(--theme-primary);
-  color: #fff;
+  border: none;
+  background: var(--theme-gradient-primary);
+  color: var(--theme-button-text);
 }
 
 .add-btn.primary:hover {
-  color: #fff;
-  opacity: 0.88;
+  background: var(--theme-gradient-primary-hover);
+  color: var(--theme-button-text);
 }
 
 .add-btn:disabled {
@@ -434,18 +432,13 @@ const sendRequest = async (user: ChatUser) => {
 .verify-input {
   height: 34px;
   padding: 0 10px;
-  border: 1px solid var(--theme-border);
-  border-radius: 6px;
-  background: var(--theme-surface);
+  border: none;
+  border-radius: var(--theme-radius);
+  background: var(--theme-surface-muted);
   color: var(--theme-text);
   font-family: inherit;
   font-size: 13px;
   outline: none;
-  transition: border-color 0.2s ease;
-}
-
-.verify-input:focus {
-  border-color: var(--theme-primary);
 }
 
 .verify-input::placeholder {

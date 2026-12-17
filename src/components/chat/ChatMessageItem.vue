@@ -1,4 +1,11 @@
 <template>
+  <!--
+    消息条目（阶段 3 业务增强）
+    - 己方气泡：柔和纵向渐变 + L2 阴影
+    - 对方气泡：纯色表层 + L2 阴影
+    - 发送人名字彩色强调（从 useNameTone 分配）
+    - 预留图片/文件/视频插槽入口
+  -->
   <div v-if="message.type === 'system'" class="system-message">
     {{ message.content }}
   </div>
@@ -13,12 +20,17 @@
       :user="sender"
       :size="40"
       class="message-avatar"
+      @click.stop="emit('avatar-click', $event, sender)"
     />
     <span v-else class="avatar-space"></span>
 
     <div class="message-content">
-      <span v-if="showSenderName" class="sender-name">{{ sender.username }}</span>
+      <!-- 发送人名字 · 柔和强调色 -->
+      <span v-if="showSenderName" class="sender-name" :style="{ color: senderTone }">
+        {{ sender.username }}
+      </span>
 
+      <!-- 图片消息（插槽预留） -->
       <div v-if="message.type === 'image'" class="image-bubble" @contextmenu.prevent="openMenu($event)">
         <img
           :src="message.content"
@@ -28,15 +40,28 @@
         />
       </div>
 
-      <div v-else class="message-bubble" @contextmenu.prevent="openMenu($event)">
+      <!-- 视频/文件消息（预留入口，后续阶段填充） -->
+      <div v-else-if="message.type === 'video' || message.type === 'file'" class="media-bubble" @contextmenu.prevent="openMenu($event)">
+        <MediaFallback :type="message.type" :content="message.content" />
+      </div>
+
+      <!-- 文字气泡 · 己方渐变 / 对方纯色 -->
+      <div
+        v-else
+        class="message-bubble"
+        :class="{ own: isOwn }"
+        @contextmenu.prevent="openMenu($event)"
+      >
         <span class="bubble-text">{{ message.content }}</span>
       </div>
 
+      <!-- 引用块 -->
       <div v-if="quote" class="quote-block">
         <span class="quote-sender">{{ quote.senderName }}：</span>
         <span class="quote-text">{{ quoteSummary }}</span>
       </div>
 
+      <!-- 时间 / 已读状态 -->
       <div v-if="isOwn || showAvatar" class="message-meta">
         <span v-if="showAvatar" class="message-time">{{ formatMessageTime(message.createdAt) }}</span>
         <span v-if="isOwn && readStatus" :class="['read-status', { read: readStatus === 'read' }]">
@@ -58,14 +83,18 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, defineAsyncComponent } from 'vue';
 import ChatAvatar from './ChatAvatar.vue';
 import ImagePreview from './ImagePreview.vue';
 import ChatContextMenu, { type ContextMenuItem } from './ChatContextMenu.vue';
 import { useChatStore, type ChatMessage, type ChatUser } from '@/composables/useChatStore';
 import { formatMessageTime } from '@/utils/chatTime';
+import { toneFor } from '@/composables/useNameTone';
 
 const RECALL_WINDOW = 2 * 60 * 1000;
+
+// 媒体消息占位组件（异步加载，避免打包阻塞主消息流）
+const MediaFallback = defineAsyncComponent(() => import('./MediaFallback.vue'));
 
 const props = defineProps<{
   message: ChatMessage;
@@ -77,9 +106,15 @@ const props = defineProps<{
   quote?: { senderName: string; type: ChatMessage['type']; content: string };
 }>();
 
-const emit = defineEmits(['image-load']);
+const emit = defineEmits<{
+  (e: 'image-load'): void;
+  (e: 'avatar-click', event: MouseEvent, user: ChatUser): void;
+}>();
 
 const { quoteMessage, recallMessage } = useChatStore();
+
+// 发送人名字柔和强调色（稳定 hash 分配）
+const senderTone = computed(() => (props.isOwn ? 'var(--theme-primary-text)' : toneFor(props.sender.username)));
 
 const showPreview = ref(false);
 const menuVisible = ref(false);
@@ -97,7 +132,10 @@ const recalledText = computed(() =>
 
 const quoteSummary = computed(() => {
   if (!props.quote) return '';
-  return props.quote.type === 'image' ? '[图片]' : props.quote.content;
+  if (props.quote.type === 'image') return '[图片]';
+  if (props.quote.type === 'video') return '[视频]';
+  if (props.quote.type === 'file') return '[文件]';
+  return props.quote.content;
 });
 
 const canRecall = () => {
@@ -139,7 +177,7 @@ const copyMessage = async () => {
       try {
         await navigator.clipboard.writeText(props.message.content);
       } catch {
-        // 复制失败时不阻塞交互
+        // 复制失败不阻塞交互
       }
       return;
     }
@@ -148,38 +186,41 @@ const copyMessage = async () => {
   try {
     await navigator.clipboard.writeText(props.message.content);
   } catch {
-    // 复制失败时不阻塞交互
+    // 复制失败不阻塞交互
   }
 };
 
 const handleMenuSelect = async (key: string) => {
-  if (key === 'copy') {
-    await copyMessage();
-  } else if (key === 'quote') {
-    quoteMessage(props.message);
-  } else if (key === 'recall') {
-    await recallMessage(props.message);
-  }
+  if (key === 'copy') await copyMessage();
+  else if (key === 'quote') quoteMessage(props.message);
+  else if (key === 'recall') await recallMessage(props.message);
 };
 </script>
 
 <style scoped>
+/* ============ 系统消息 / 撤回提示 ============ */
 .system-message {
-  margin: 12px 0;
+  margin: 14px 0;
   color: var(--theme-text-muted);
-  font-size: 13px;
+  font-size: 12px;
+  font-weight: var(--theme-font-caption);
   text-align: center;
+  letter-spacing: 0.3px;
 }
 
+/* ============ 消息行 · 基础 ============ */
 .message-row {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
-
 .message-row.own {
   flex-direction: row-reverse;
+}
+
+.message-avatar {
+  cursor: pointer;
 }
 
 .avatar-space {
@@ -195,57 +236,51 @@ const handleMenuSelect = async (key: string) => {
   max-width: 62%;
   min-width: 0;
 }
-
 .message-row.own .message-content {
   align-items: flex-end;
 }
 
+/* ============ 文字气泡 ============ */
 .message-bubble {
   position: relative;
   padding: 10px 14px;
   color: var(--theme-text);
   background: var(--theme-bubble);
-  border-radius: 8px;
-  font-size: 15px;
+  border-radius: var(--theme-radius);
+  font-size: 14px;
+  font-weight: var(--theme-font-body);
   line-height: 1.6;
+  box-shadow: var(--theme-shadow-l2);
+  transition: transform var(--theme-transition-fast) ease,
+              box-shadow var(--theme-transition-fast) ease;
 }
 
+.message-bubble:hover {
+  box-shadow: var(--theme-shadow-l3);
+}
+
+/* 对方气泡：纯色表层（默认） */
+
+/* 己方气泡：柔和纵向渐变 + 主题色文字 */
+.message-bubble.own {
+  color: var(--theme-button-text);
+  background: var(--theme-gradient-self-bubble);
+}
+
+/* 气泡文字（换行/长文本安全） */
 .bubble-text {
   display: block;
   word-break: break-word;
   white-space: pre-wrap;
 }
 
-.message-bubble::before {
-  content: '';
-  position: absolute;
-  top: 14px;
-  left: -6px;
-  width: 0;
-  height: 0;
-  border-top: 6px solid transparent;
-  border-bottom: 6px solid transparent;
-  border-right: 6px solid var(--theme-bubble);
-}
-
-.message-row.own .message-bubble {
-  color: var(--theme-button-text);
-  background: var(--theme-primary);
-}
-
-.message-row.own .message-bubble::before {
-  left: auto;
-  right: -6px;
-  border-right: none;
-  border-left: 6px solid var(--theme-primary);
-}
-
+/* ============ 图片气泡 ============ */
 .image-bubble {
   overflow: hidden;
-  border-radius: 8px;
-  background: var(--theme-surface-muted);
+  border-radius: var(--theme-radius);
+  background: var(--theme-bubble);
+  box-shadow: var(--theme-shadow-l2);
 }
-
 .image-bubble img {
   display: block;
   max-width: 240px;
@@ -255,58 +290,65 @@ const handleMenuSelect = async (key: string) => {
   cursor: zoom-in;
 }
 
+/* ============ 媒体（视频/文件）占位 ============ */
+.media-bubble {
+  border-radius: var(--theme-radius);
+  box-shadow: var(--theme-shadow-l2);
+  overflow: hidden;
+}
+
+/* ============ 发送人名字（柔和强调色） ============ */
 .sender-name {
-  color: var(--theme-text-muted);
   font-size: 12px;
+  font-weight: var(--theme-font-heading);
   line-height: 1.2;
 }
 
+/* ============ 时间 + 已读状态 ============ */
 .message-meta {
   display: flex;
   align-items: center;
   gap: 6px;
 }
 
-.message-time {
-  color: var(--theme-text-muted);
-  font-size: 11px;
-}
-
+.message-time,
 .read-status {
   color: var(--theme-text-muted);
   font-size: 11px;
+  font-weight: var(--theme-font-caption);
 }
 
 .read-status.read {
   color: var(--theme-primary-text);
 }
 
+/* ============ 引用块 ============ */
 .quote-block {
   display: flex;
   align-items: baseline;
   max-width: 100%;
-  padding: 0 7px;
-  border-left: 2px solid rgba(140, 140, 140, 0.45);
+  padding: 2px 8px;
+  border-left: 2px solid var(--theme-border);
+  background: var(--theme-surface-muted);
+  border-radius: var(--theme-radius);
   color: var(--theme-text-muted);
   font-size: 12px;
   line-height: 1.5;
   overflow: hidden;
 }
-
 .message-row.own .quote-block {
   border-left: none;
-  border-right: 2px solid rgba(140, 140, 140, 0.45);
+  border-right: 2px solid var(--theme-border);
 }
 
 .quote-sender {
   flex-shrink: 0;
-  color: var(--theme-text-muted);
+  font-weight: var(--theme-font-heading);
 }
 
 .quote-text {
   min-width: 0;
   overflow: hidden;
-  color: var(--theme-text-muted);
   text-overflow: ellipsis;
   white-space: nowrap;
 }

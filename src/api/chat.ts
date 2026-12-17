@@ -98,6 +98,7 @@ export interface ChatMessageDto {
 export interface ChatGroupMember {
   id: number;
   username: string;
+  account?: string;
   avatar_url: string;
   bio: string;
   role: string;

@@ -51,7 +51,7 @@ const avatarStyle = computed(() => ({
   justify-content: center;
   flex-shrink: 0;
   overflow: hidden;
-  border-radius: 6px;
+  border-radius: 4px;
   border: 1px solid var(--theme-border);
   background: var(--theme-surface-muted);
   color: var(--theme-primary-text);

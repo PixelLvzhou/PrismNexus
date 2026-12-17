@@ -272,19 +272,21 @@ const submit = async () => {
   align-items: center;
   justify-content: center;
   background: var(--theme-overlay);
-  backdrop-filter: blur(4px);
 }
 
 .group-dialog {
+  /* teleport 到 body 后不再继承聊天页的 4px 圆角，这里重新声明 */
+  --theme-radius: 4px;
+
   display: flex;
   width: 760px;
   height: 520px;
   max-height: 80vh;
   overflow: hidden;
-  border: 1px solid var(--theme-border);
-  border-radius: 10px;
-  background: var(--theme-surface);
-  box-shadow: var(--theme-shadow);
+  border: 1px solid var(--theme-panel-border);
+  border-radius: var(--theme-radius);
+  background: var(--theme-panel-surface);
+  box-shadow: var(--theme-shadow-l4);
 }
 
 .picker {
@@ -293,8 +295,10 @@ const submit = async () => {
   width: 340px;
   flex-shrink: 0;
   min-height: 0;
-  border-right: 1px solid var(--theme-border);
-  background: var(--chat-dialog-muted);
+  margin: 12px;
+  border: none;
+  border-radius: var(--theme-radius);
+  background: transparent;
 }
 
 .picker-search {
@@ -305,13 +309,9 @@ const submit = async () => {
   height: 38px;
   margin: 14px 16px 8px;
   padding: 0 10px;
-  border: 1px solid var(--theme-border);
-  border-radius: 6px;
-  background: var(--chat-dialog-muted);
-}
-
-.picker-search:focus-within {
-  border-color: var(--theme-primary);
+  border: none;
+  border-radius: var(--theme-radius);
+  background: var(--chat-search-bg);
 }
 
 .picker-search svg {
@@ -449,7 +449,7 @@ const submit = async () => {
   width: 18px;
   height: 18px;
   flex-shrink: 0;
-  border: 1px solid var(--theme-border);
+  border: 1px solid var(--theme-panel-border);
   border-radius: 50%;
   background: var(--theme-surface);
 }
@@ -487,7 +487,6 @@ const submit = async () => {
   height: 56px;
   padding: 0 20px;
   flex-shrink: 0;
-  border-bottom: 1px solid var(--theme-border);
   color: var(--theme-text);
   font-size: 15px;
   font-weight: 600;
@@ -504,17 +503,13 @@ const submit = async () => {
   width: 100%;
   height: 36px;
   padding: 0 10px;
-  border: 1px solid var(--theme-border);
-  border-radius: 6px;
-  background: var(--chat-dialog-muted);
+  border: none;
+  border-radius: var(--theme-radius);
+  background: var(--chat-search-bg);
   color: var(--theme-text);
   font-family: inherit;
   font-size: 13px;
   outline: none;
-}
-
-.name-field input:focus {
-  border-color: var(--theme-primary);
 }
 
 .selected-title {
@@ -534,8 +529,8 @@ const submit = async () => {
   align-items: center;
   gap: 10px;
   padding: 6px 10px;
-  border-radius: 6px;
-  background: var(--chat-dialog-muted);
+  border-radius: var(--theme-radius);
+  background: var(--theme-surface-muted);
 }
 
 .selected-name {
@@ -606,14 +601,13 @@ const submit = async () => {
   gap: 10px;
   padding: 12px 20px;
   flex-shrink: 0;
-  border-top: 1px solid var(--theme-border);
 }
 
 .create-btn,
 .cancel-btn {
   height: 34px;
   padding: 0 22px;
-  border-radius: 6px;
+  border-radius: var(--theme-radius);
   font-family: inherit;
   font-size: 13px;
   cursor: pointer;
@@ -622,13 +616,13 @@ const submit = async () => {
 
 .create-btn {
   border: none;
-  background: var(--theme-primary);
-  color: #fff;
+  background: var(--theme-gradient-primary);
+  color: var(--theme-button-text);
   font-weight: 600;
 }
 
 .create-btn:hover:not(:disabled) {
-  opacity: 0.88;
+  background: var(--theme-gradient-primary-hover);
 }
 
 .create-btn:disabled {
@@ -637,7 +631,7 @@ const submit = async () => {
 }
 
 .cancel-btn {
-  border: 1px solid var(--theme-border);
+  border: none;
   background: var(--theme-surface-muted);
   color: var(--theme-text);
   font-weight: 400;

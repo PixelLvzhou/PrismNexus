@@ -237,7 +237,10 @@ const saveRemark = async () => {
   min-height: 0;
   overflow-y: auto;
   padding: 48px;
-  background: var(--theme-background);
+  background: transparent;
+  border: 1px solid var(--theme-panel-border);
+  border-radius: var(--theme-radius);
+  box-shadow: var(--theme-panel-inset-shadow);
 }
 
 .detail-card {
@@ -321,7 +324,7 @@ const saveRemark = async () => {
 .section-title.more {
   margin-top: 4px;
   padding-top: 18px;
-  border-top: 1px solid var(--chat-divider);
+  border-top: 1px solid var(--theme-panel-border);
 }
 
 .detail-field {
@@ -356,7 +359,7 @@ const saveRemark = async () => {
   height: 36px;
   padding: 0 10px;
   border: none;
-  border-radius: 5px;
+  border-radius: 4px;
   background: transparent;
   text-align: left;
   cursor: pointer;
@@ -364,7 +367,7 @@ const saveRemark = async () => {
 }
 
 .remark-box:hover {
-  background: var(--chat-dialog-muted);
+  background: var(--theme-hover);
 }
 
 .remark-text {
@@ -452,7 +455,7 @@ const saveRemark = async () => {
   height: 42px;
   padding: 0 26px;
   border: 1px solid var(--theme-primary);
-  border-radius: 6px;
+  border-radius: var(--theme-radius);
   background: var(--theme-primary);
   color: #fff;
   font-family: inherit;

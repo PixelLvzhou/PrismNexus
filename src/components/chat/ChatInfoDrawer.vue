@@ -1,13 +1,15 @@
 <template>
-  <div v-if="visible && conversation" class="drawer-backdrop" @click="emit('close')"></div>
-
-  <transition name="drawer">
-    <aside v-if="visible && conversation" class="chat-drawer">
-      <header class="drawer-head">
-        <h3>{{ conversation.type === 'group' ? '群聊信息' : '联系人信息' }}</h3>
-        <button class="drawer-close" title="关闭" @click="emit('close')">×</button>
-      </header>
-
+  <!--
+    右侧对象详情面板（第 ④ 栏 · 可折叠）
+    结构：外层 .chat-drawer-outer 承担宽度过渡动画 → 内层 drawer 内容
+    通过 expanded 布尔值控制展开/收起
+  -->
+  <div
+    class="chat-drawer-outer"
+    :class="{ 'is-collapsed': !expanded }"
+  >
+    <!-- 内层：实际内容容器，始终撑满 outer -->
+    <aside v-if="conversation" class="chat-drawer">
       <div class="drawer-body">
         <template v-if="conversation.type === 'group'">
           <label class="member-search">
@@ -17,154 +19,193 @@
             <input v-model="keyword" type="text" placeholder="搜索群成员" />
           </label>
 
-          <div class="drawer-profile">
-            <ChatGroupAvatar
-              :name="conversation.title"
-              :avatar-url="conversation.avatarUrl"
-              :size="74"
-            />
-            <span class="drawer-name">{{ conversation.title }} ({{ conversation.memberCount }})</span>
-          </div>
-
-          <div class="group-manage">
-            <div class="manage-block">
-              <span class="manage-label">群头像</span>
-              <button
-                class="avatar-upload"
-                :disabled="!canManage || avatarUploading"
-                @click="triggerAvatarPick"
-              >
-                <ChatGroupAvatar
-                  :name="conversation.title"
-                  :avatar-url="conversation.avatarUrl"
-                  :size="46"
-                />
-                <span class="avatar-hint">
-                  {{ canManage ? (avatarUploading ? '上传中...' : '点击更换群头像') : '仅群主可修改' }}
-                </span>
-              </button>
-              <input
-                ref="avatarInput"
-                class="file-input"
-                type="file"
-                accept="image/*"
-                @change="handleAvatarChange"
-              />
-              <p v-if="avatarError" class="manage-error">{{ avatarError }}</p>
-            </div>
-
-            <div class="manage-block">
-              <span class="manage-label">群聊名称</span>
-              <input
-                v-if="editingName"
-                ref="nameInput"
-                v-model="nameDraft"
-                class="name-input"
-                maxlength="30"
-                @keydown.enter.prevent="saveName"
-                @blur="saveName"
-              />
-              <button
-                v-else
-                class="name-line"
-                :disabled="!canManage"
-                @click="startEditName"
-              >
-                <span class="manage-value">{{ conversation.title }}</span>
-                <svg v-if="canManage" class="edit-icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
-                </svg>
-              </button>
-            </div>
-
-            <div class="manage-block">
-              <span class="manage-label">群公告</span>
-              <button
-                class="announcement-line"
-                :disabled="!canManage && !conversation.announcement"
-                @click="openAnnouncement"
-              >
-                <span class="manage-value announcement-value">
-                  {{ conversation.announcement || (canManage ? '发布后会通知全部群成员' : '暂无群公告') }}
-                </span>
-                <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6z" />
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          <div class="drawer-section-title">群成员 · {{ members.length }} 人</div>
-
-          <div v-if="loading" class="drawer-empty"><Loader /></div>
-          <template v-else-if="members.length > 0">
-            <div class="member-grid">
-              <div v-for="member in visibleMembers" :key="member.id" class="member-cell">
-                <ChatAvatar :user="toChatUser(member)" :size="48" show-status />
-                <span class="member-name">{{ member.username }}</span>
-              </div>
-
-              <button class="member-cell action-cell" @click="openMemberDialog('invite')">
-                <span class="action-box">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
-                  </svg>
-                </span>
-                <span class="member-name">添加</span>
-              </button>
-
-              <button
-                v-if="canManage"
-                class="member-cell action-cell"
-                @click="openMemberDialog('remove')"
-              >
-                <span class="action-box">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M19 13H5v-2h14v2z" />
-                  </svg>
-                </span>
-                <span class="member-name">移除</span>
-              </button>
-            </div>
-
-            <div v-if="keyword.trim() && filteredMembers.length === 0" class="drawer-empty">
-              没有找到相关成员
-            </div>
-
+          <!-- b. 群头像：大图展示 + 点击更换 -->
+          <div class="drawer-block">
+            <div class="block-title">群头像</div>
             <button
-              v-if="!keyword.trim() && members.length > COLLAPSED_COUNT"
-              class="expand-btn"
-              @click="expanded = !expanded"
+              class="avatar-upload"
+              :disabled="!canManage || avatarUploading"
+              @click="triggerAvatarPick"
             >
-              {{ expanded ? '收起' : '查看更多' }}
-              <svg :class="{ open: expanded }" viewBox="0 0 24 24" aria-hidden="true">
+              <ChatGroupAvatar
+                :name="conversation.title"
+                :avatar-url="conversation.avatarUrl"
+                :size="64"
+              />
+              <span class="avatar-hint">
+                {{ canManage ? (avatarUploading ? '上传中...' : '点击更换群头像') : '仅群主可修改' }}
+              </span>
+            </button>
+            <input
+              ref="avatarInput"
+              class="file-input"
+              type="file"
+              accept="image/*"
+              @change="handleAvatarChange"
+            />
+          </div>
+          <p v-if="avatarError" class="manage-error">{{ avatarError }}</p>
+
+          <!-- c. 群名称：点击铅笔编辑 -->
+          <div class="drawer-block">
+            <div class="block-title">群名称</div>
+            <input
+              v-if="editingName"
+              ref="nameInput"
+              v-model="nameDraft"
+              class="name-input"
+              maxlength="30"
+              @keydown.enter.prevent="saveName"
+              @blur="saveName"
+            />
+            <button
+              v-else
+              class="line-btn"
+              :disabled="!canManage"
+              @click="startEditName"
+            >
+              <span class="manage-value">{{ conversation.title }}</span>
+              <svg v-if="canManage" class="edit-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- d. 群公告：点击打开公告弹框 -->
+          <div class="drawer-block">
+            <div class="block-title">群公告</div>
+            <button
+              class="line-btn"
+              :disabled="!canManage && !conversation.announcement"
+              @click="openAnnouncement"
+            >
+              <span class="manage-value announcement-value">
+                {{ conversation.announcement || (canManage ? '发布后会通知全部群成员' : '暂无群公告') }}
+              </span>
+              <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6z" />
               </svg>
             </button>
-          </template>
-          <div v-else class="drawer-empty">暂无群成员</div>
+          </div>
 
-          <div class="drawer-actions">
-            <button class="danger-row" @click="confirmAction = 'clear'">清空聊天记录</button>
-            <button class="danger-row" @click="confirmAction = 'leave'">退出群聊</button>
+          <div class="drawer-block">
+            <div class="block-title">群成员 · {{ members.length }} 人</div>
+
+            <div v-if="loading" class="drawer-empty"><Loader /></div>
+            <template v-else-if="members.length > 0">
+              <ul class="member-list">
+                <li v-for="member in visibleMembers" :key="member.id" class="member-row">
+                  <button
+                    class="member-avatar-button"
+                    :aria-label="`查看${member.username}的资料`"
+                    @click="openContactCard($event, toChatUser(member))"
+                  >
+                    <ChatAvatar :user="toChatUser(member)" :size="32" />
+                  </button>
+                  <span :class="['member-status-dot', { online: member.online }]"></span>
+                  <span :class="['member-status-text', { online: member.online }]">
+                    {{ member.online ? '在线' : '离线' }}
+                  </span>
+                  <span class="member-name" :title="member.username">{{ member.username }}</span>
+                </li>
+              </ul>
+
+              <div v-if="keyword.trim() && filteredMembers.length === 0" class="drawer-empty">
+                没有找到相关成员
+              </div>
+
+              <button
+                v-if="!keyword.trim() && members.length > COLLAPSED_COUNT"
+                class="expand-btn"
+                @click="toggleMemberExpand"
+              >
+                {{ memberExpanded ? '收起' : '查看更多' }}
+                <svg :class="{ open: memberExpanded }" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6z" />
+                </svg>
+              </button>
+            </template>
+            <div v-else class="drawer-empty">暂无群成员</div>
           </div>
         </template>
 
         <template v-else-if="conversation.peer">
           <div class="drawer-profile">
-            <ChatAvatar :user="conversation.peer" :size="74" show-status />
+            <ChatAvatar :user="conversation.peer" :size="64" show-status />
             <span class="drawer-name">{{ conversation.peer.username }}</span>
-            <span :class="['drawer-status', { online: conversation.peer.online }]">
-              {{ conversation.peer.online ? '在线' : '离线' }}
-            </span>
           </div>
 
-          <div class="info-row">
-            <span class="info-label">个性签名</span>
-            <span class="info-value">{{ conversation.peer.bio || '暂无' }}</span>
+          <div class="contact-info">
+            <div class="info-row">
+              <span class="info-label">状态</span>
+              <span :class="['info-value', { online: peerDetails.online }]">
+                {{ peerDetails.online ? '在线' : '离线' }}
+              </span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">绿洲・Handle</span>
+              <span class="info-value">{{ peerDetails.account || peerDetails.id }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">备注</span>
+              <input
+                v-if="editingRemark"
+                ref="remarkInput"
+                v-model="remarkDraft"
+                class="info-value remark-input"
+                maxlength="20"
+                @keydown.enter.prevent="saveRemark"
+                @blur="saveRemark"
+              />
+              <button
+                v-else
+                class="info-value remark-button"
+                :disabled="!isFriend"
+                @click="startEditRemark"
+              >
+                <span :class="{ muted: !peerDetails.remark }">
+                  {{ peerDetails.remark || (isFriend ? '添加备注名' : '暂无') }}
+                </span>
+                <svg v-if="isFriend" class="edit-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
+                </svg>
+              </button>
+            </div>
+            <div class="info-row">
+              <span class="info-label">个性签名</span>
+              <span class="info-value">{{ peerDetails.bio || '暂无' }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">添加时间</span>
+              <span class="info-value">{{ peerFriendSince }}</span>
+            </div>
           </div>
         </template>
       </div>
+
+      <!-- 底部固定操作区：不随内容滚动 -->
+      <div v-if="conversation.type === 'group'" class="drawer-footer">
+        <div class="footer-btn-row">
+          <button class="ghost-btn" @click="openMemberDialog('invite')">添加成员</button>
+          <button v-if="canManage" class="ghost-btn" @click="openMemberDialog('remove')">移除成员</button>
+        </div>
+        <button class="danger-row" @click="confirmAction = 'clear'">清空聊天记录</button>
+        <button class="danger-row" @click="confirmAction = 'leave'">退出群聊</button>
+      </div>
+      <div v-else-if="conversation.peer" class="drawer-footer">
+        <button v-if="isFriend" class="danger-row" @click="confirmAction = 'remove'">
+          删除联系人
+        </button>
+        <button v-else class="primary-row" @click="addFriendVisible = true">
+          添加好友到通讯录
+        </button>
+      </div>
+
+      <AddFriendDialog
+        v-if="conversation.peer"
+        v-model:visible="addFriendVisible"
+        :target-user="conversation.peer"
+      />
 
       <GroupMemberManageDialog
         v-model:visible="memberDialogVisible"
@@ -185,7 +226,17 @@
         @save="saveAnnouncement"
       />
     </aside>
-  </transition>
+  </div>
+
+  <ContactHoverCard
+    :visible="contactCardVisible"
+    :user="contactCardUser"
+    :current-user-id="currentUserId"
+    :x="contactCardX"
+    :y="contactCardY"
+    @close="contactCardVisible = false"
+    @message="startContactChat"
+  />
 
   <ConfirmDialog
     :visible="confirmAction !== null"
@@ -202,42 +253,51 @@
 import { computed, nextTick, ref, watch } from 'vue';
 import ChatAvatar from './ChatAvatar.vue';
 import ChatGroupAvatar from './ChatGroupAvatar.vue';
+import ContactHoverCard from './ContactHoverCard.vue';
+import AddFriendDialog from './AddFriendDialog.vue';
 import ConfirmDialog from './ConfirmDialog.vue';
 import GroupAnnouncementDialog from './GroupAnnouncementDialog.vue';
 import GroupMemberManageDialog from './GroupMemberManageDialog.vue';
 import type { ChatGroupMember } from '@/api/chat';
 import { useChatStore, type ChatConversation, type ChatUser } from '@/composables/useChatStore';
+import { toneFor } from '@/composables/useNameTone';
 import Loader from '@/components/Loader.vue';
 
 const COLLAPSED_COUNT = 15;
 
 const props = defineProps<{
-  visible: boolean;
+  /** 面板当前是否展开 */
+  expanded: boolean;
   conversation: ChatConversation | null;
   currentUserId: number;
 }>();
 
 const emit = defineEmits<{
-  (e: 'close'): void;
+  (e: 'collapse'): void;
 }>();
 
 const {
+  contacts,
   loadGroupMembers,
   clearChatHistory,
   leaveGroupChat,
+  removeFriend,
   renameGroupChat,
   updateGroupAvatarChat,
   updateGroupAnnouncementChat,
+  updateFriendRemarkChat,
+  openChatWith,
 } = useChatStore();
 
 const members = ref<ChatGroupMember[]>([]);
 const loading = ref(false);
-const expanded = ref(false);
+const memberExpanded = ref(false);   // 成员列表展开状态（注意：与面板 expanded 不同，这里变量名调整）
 const keyword = ref('');
 const memberDialogVisible = ref(false);
 const memberDialogMode = ref<'invite' | 'remove'>('invite');
-const confirmAction = ref<'clear' | 'leave' | null>(null);
+const confirmAction = ref<'clear' | 'leave' | 'remove' | null>(null);
 const confirmBusy = ref(false);
+const addFriendVisible = ref(false);
 
 const avatarInput = ref<HTMLInputElement | null>(null);
 const avatarUploading = ref(false);
@@ -247,31 +307,88 @@ const nameDraft = ref('');
 const nameInput = ref<HTMLInputElement | null>(null);
 const announcementVisible = ref(false);
 const announcementSaving = ref(false);
+const editingRemark = ref(false);
+const remarkDraft = ref('');
+const remarkInput = ref<HTMLInputElement | null>(null);
+const contactCardVisible = ref(false);
+const contactCardUser = ref<ChatUser | null>(null);
+const contactCardX = ref(0);
+const contactCardY = ref(0);
+
+const openContactCard = (event: MouseEvent, user: ChatUser) => {
+  contactCardUser.value = user;
+  contactCardX.value = event.clientX;
+  contactCardY.value = event.clientY;
+  contactCardVisible.value = true;
+};
+
+const startContactChat = (user: ChatUser) => {
+  contactCardVisible.value = false;
+  void openChatWith(user);
+};
 
 const canManage = computed(() => {
   const current = props.conversation;
   return !!current && current.ownerId !== null && current.ownerId === props.currentUserId;
 });
 
+const isFriend = computed(() => {
+  const peerId = props.conversation?.peer?.id;
+  return !!peerId && contacts.value.some(item => item.id === peerId);
+});
+
+const peerDetails = computed<ChatUser>(() => {
+  const peer = props.conversation?.peer;
+  const contact = contacts.value.find(item => item.id === peer?.id);
+  return contact || peer || {
+    id: 0,
+    username: '',
+    avatar_url: null,
+    online: false,
+  };
+});
+
+const peerFriendSince = computed(() => {
+  if (!isFriend.value) return '未知';
+  return peerDetails.value.friendSince?.slice(0, 10) || '未知';
+});
+
+const sortedMembers = computed(() => {
+  const list = [...members.value];
+  const currentIndex = list.findIndex(member => member.id === props.currentUserId);
+  if (currentIndex < 0) return list;
+
+  const [currentMember] = list.splice(currentIndex, 1);
+  const targetIndex = canManage.value ? 0 : Math.min(1, list.length);
+  list.splice(targetIndex, 0, currentMember);
+  return list;
+});
+
 const filteredMembers = computed(() => {
   const query = keyword.value.trim().toLowerCase();
-  if (!query) return members.value;
-  return members.value.filter(member => member.username.toLowerCase().includes(query));
+  if (!query) return sortedMembers.value;
+  return sortedMembers.value.filter(member => member.username.toLowerCase().includes(query));
 });
 
 const visibleMembers = computed(() => {
   if (keyword.value.trim()) return filteredMembers.value;
-  return expanded.value ? members.value : members.value.slice(0, COLLAPSED_COUNT);
+  return memberExpanded.value ? sortedMembers.value : sortedMembers.value.slice(0, COLLAPSED_COUNT);
 });
 
-const toChatUser = (member: ChatGroupMember): ChatUser => ({
-  id: member.id,
-  username: member.username,
-  avatar_url: member.avatar_url || null,
-  online: member.online,
-  bio: member.bio,
-  role: member.role,
-});
+const toChatUser = (member: ChatGroupMember): ChatUser => {
+  const contact = contacts.value.find(item => item.id === member.id);
+  return {
+    id: member.id,
+    username: member.username,
+    account: member.account || contact?.account || '',
+    avatar_url: member.avatar_url || contact?.avatar_url || null,
+    online: member.online,
+    bio: member.bio || contact?.bio || '',
+    role: member.role,
+    remark: contact?.remark || '',
+    friendSince: contact?.friendSince || '',
+  };
+};
 
 const refresh = async () => {
   const current = props.conversation;
@@ -357,6 +474,26 @@ const saveName = async () => {
   await renameGroupChat(current.id, name);
 };
 
+const startEditRemark = () => {
+  if (!isFriend.value) return;
+  remarkDraft.value = peerDetails.value.remark || '';
+  editingRemark.value = true;
+  nextTick(() => {
+    remarkInput.value?.focus();
+    remarkInput.value?.select();
+  });
+};
+
+const saveRemark = async () => {
+  if (!editingRemark.value) return;
+  const peerId = props.conversation?.peer?.id;
+  const remark = remarkDraft.value.trim();
+  editingRemark.value = false;
+
+  if (!peerId || remark === (peerDetails.value.remark || '')) return;
+  await updateFriendRemarkChat(peerId, remark);
+};
+
 const openAnnouncement = () => {
   const current = props.conversation;
   if (!current) return;
@@ -382,6 +519,9 @@ const confirmTitle = computed(() => {
   if (confirmAction.value === 'leave') {
     return `将退出群聊"${props.conversation?.title || ''}"`;
   }
+  if (confirmAction.value === 'remove') {
+    return `将删除联系人"${props.conversation?.peer?.username || ''}"`;
+  }
   return '';
 });
 
@@ -400,7 +540,11 @@ const handleConfirm = async (checked: boolean) => {
   if (confirmAction.value === 'clear') {
     const success = await clearChatHistory(current.id);
     if (success) {
-      expanded.value = false;
+      memberExpanded.value = false;
+    }
+  } else if (confirmAction.value === 'remove') {
+    if (current.peer) {
+      await removeFriend(current.peer.id);
     }
   } else {
     if (checked) {
@@ -408,7 +552,7 @@ const handleConfirm = async (checked: boolean) => {
     }
     const success = await leaveGroupChat(current.id);
     if (success) {
-      emit('close');
+      emit('collapse');
     }
   }
 
@@ -416,16 +560,25 @@ const handleConfirm = async (checked: boolean) => {
   confirmAction.value = null;
 };
 
+// 成员展开/收起按钮点击处理（避免与 expanded prop 同名冲突）
+const toggleMemberExpand = () => {
+  memberExpanded.value = !memberExpanded.value;
+};
+
 watch(
-  () => [props.visible, props.conversation?.id] as const,
-  async ([visible]) => {
-    if (!visible) {
+  () => [props.expanded, props.conversation?.id] as const,
+  async ([expanded]) => {
+    contactCardVisible.value = false;
+    if (!expanded) {
       confirmAction.value = null;
       return;
     }
-    expanded.value = false;
+    memberExpanded.value = false;
     keyword.value = '';
     memberDialogVisible.value = false;
+    addFriendVisible.value = false;
+    editingRemark.value = false;
+    remarkDraft.value = '';
     confirmAction.value = null;
     announcementVisible.value = false;
     editingName.value = false;
@@ -438,92 +591,51 @@ watch(
 </script>
 
 <style scoped>
-.drawer-backdrop {
-  position: absolute;
-  inset: 0;
-  z-index: 15;
-}
-
+/* ============ 内层详情面板（内凹卡片 · 无分割线）============ */
 .chat-drawer {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 20;
   display: flex;
   flex-direction: column;
-  width: 320px;
-  background: var(--theme-surface);
-  border-left: 1px solid var(--theme-border);
-  box-shadow: -6px 0 18px rgba(0, 0, 0, 0.12);
-}
-
-.drawer-enter-active,
-.drawer-leave-active {
-  transition: transform 0.22s ease, opacity 0.22s ease;
-}
-
-.drawer-enter-from,
-.drawer-leave-to {
-  transform: translateX(100%);
-  opacity: 0;
-}
-
-.drawer-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 66px;
-  flex-shrink: 0;
-  padding: 0 18px;
-  border-bottom: 1px solid var(--theme-border);
-}
-
-.drawer-head h3 {
-  margin: 0;
-  color: var(--theme-text);
-  font-size: 17px;
-  font-weight: 600;
-}
-
-.drawer-close {
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border: none;
+  height: 100%;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
   background: transparent;
-  color: var(--theme-text-muted);
-  font-size: 22px;
-  line-height: 1;
-  cursor: pointer;
+  border: 1px solid var(--theme-panel-border);
+  border-radius: var(--theme-radius);
+  box-shadow: var(--theme-panel-inset-shadow);
 }
 
-.drawer-close:hover {
-  color: var(--theme-text);
-}
-
+/* ============ 面板滚动区 ============ */
 .drawer-body {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 18px;
+  padding: 14px 16px;
 }
 
+.drawer-body::-webkit-scrollbar {
+  width: 4px;
+}
+
+.drawer-body::-webkit-scrollbar-thumb {
+  background: var(--theme-border);
+}
+
+/* ============ 成员搜索 ============ */
 .member-search {
   display: flex;
   align-items: center;
   gap: 6px;
-  height: 38px;
-  margin-bottom: 14px;
-  padding: 0 10px;
-  border: 1px solid var(--theme-border);
-  border-radius: 6px;
-  background: var(--chat-dialog-muted);
+  height: 34px;
+  margin-bottom: 20px;
+  padding: 0 8px;
+  background: var(--chat-search-bg);
+  border-radius: var(--theme-radius);
 }
 
 .member-search svg {
-  width: 17px;
-  height: 17px;
+  width: 16px;
+  height: 16px;
   flex-shrink: 0;
   fill: var(--theme-text-muted);
 }
@@ -535,63 +647,67 @@ watch(
   background: transparent;
   color: var(--theme-text);
   font-family: inherit;
-  font-size: 15px;
+  font-size: 14px;
   outline: none;
 }
 
+/* ============ 个人/群资料头部 ============ */
 .drawer-profile {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding-bottom: 18px;
-  border-bottom: 1px solid var(--chat-divider);
+  gap: 6px;
+  padding: 16px 12px;
+  margin-bottom: 14px;
+  background: transparent;
+  border-radius: var(--theme-radius);
 }
 
 .drawer-name {
   color: var(--theme-text);
-  font-size: 17px;
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: var(--theme-font-title);
   text-align: center;
   word-break: break-all;
 }
 
 .drawer-status {
   color: var(--theme-text-muted);
-  font-size: 15px;
+  font-size: 13px;
 }
 
 .drawer-status.online {
   color: var(--theme-primary-text);
 }
 
-.group-manage {
+/* ============ 分区（标题在上、内容在下 · 无底色）============ */
+.drawer-block {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--chat-divider);
+  gap: 8px;
 }
 
-.manage-block {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+/* 区块之间拉开间距作为区隔 */
+.drawer-block + .drawer-block {
+  margin-top: 26px;
 }
 
-.manage-label {
+.block-title {
   color: var(--theme-text-muted);
-  font-size: 15px;
+  font-size: 12px;
+  letter-spacing: 0.5px;
 }
 
 .avatar-upload {
   display: flex;
+  flex-direction: column;
   align-items: center;
   gap: 10px;
+  width: 100%;
   padding: 0;
   border: none;
   background: transparent;
-  text-align: left;
+  text-align: center;
   cursor: pointer;
 }
 
@@ -601,77 +717,68 @@ watch(
 
 .avatar-hint {
   color: var(--theme-text-muted);
-  font-size: 15px;
+  font-size: 13px;
 }
 
-.name-line {
+.line-btn {
   display: flex;
   align-items: center;
   gap: 6px;
+  width: 100%;
+  min-width: 0;
   padding: 0;
   border: none;
   background: transparent;
+  font-family: inherit;
   text-align: left;
   cursor: pointer;
 }
 
-.name-line:disabled {
+.line-btn:disabled {
   cursor: default;
 }
 
 .manage-value {
+  flex: 1;
+  min-width: 0;
   color: var(--theme-text);
-  font-size: 16px;
+  font-size: 14px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .edit-icon {
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   flex-shrink: 0;
   fill: var(--theme-text-muted);
 }
 
 .name-input {
   width: 100%;
-  height: 36px;
+  min-width: 0;
+  height: 32px;
   padding: 0 10px;
   border: 1px solid var(--theme-primary);
-  border-radius: 5px;
-  background: var(--chat-dialog-muted);
+  border-radius: var(--theme-radius);
+  background: transparent;
   color: var(--theme-text);
   font-family: inherit;
-  font-size: 16px;
+  font-size: 14px;
   outline: none;
-}
-
-.announcement-line {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0;
-  border: none;
-  background: transparent;
-  text-align: left;
-  cursor: pointer;
-}
-
-.announcement-line:disabled {
-  cursor: default;
 }
 
 .announcement-value {
   flex: 1;
   min-width: 0;
   color: var(--theme-text-muted);
-  font-size: 15px;
+  font-size: 13px;
 }
 
 .chevron {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   flex-shrink: 0;
   fill: var(--theme-text-muted);
 }
@@ -686,66 +793,71 @@ watch(
   font-size: 12px;
 }
 
-.drawer-section-title {
-  margin: 16px 0 10px;
-  color: var(--theme-text-muted);
-  font-size: 15px;
-  font-weight: 600;
+/* ============ 群成员区 ============ */
+.member-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.member-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 14px 6px;
-}
-
-.member-cell {
+.member-row {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 5px;
-  min-width: 0;
+  gap: 6px;
+  height: 42px;
+  padding: 0 6px;
+  background: transparent;
+  border-radius: var(--theme-radius);
+  transition: background 0.15s ease;
 }
 
-.member-name {
-  width: 100%;
-  color: var(--theme-text-muted);
-  font-size: 14px;
-  text-align: center;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.member-row:hover {
+  background: var(--theme-hover);
 }
 
-.action-cell {
+.member-avatar-button {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
   padding: 0;
   border: none;
+  border-radius: var(--theme-radius);
   background: transparent;
-  font-family: inherit;
   cursor: pointer;
 }
 
-.action-box {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
-  border: 1px dashed var(--theme-border);
-  border-radius: 6px;
-  color: var(--theme-text-muted);
-  transition: border-color 0.2s ease, color 0.2s ease;
+.member-status-dot {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--theme-text-muted);
 }
 
-.action-cell:hover .action-box {
-  border-color: var(--theme-primary);
+.member-status-dot.online {
+  background: var(--theme-primary);
+}
+
+.member-status-text {
+  flex-shrink: 0;
+  color: var(--theme-text-muted);
+  font-size: 12px;
+}
+
+.member-status-text.online {
   color: var(--theme-primary-text);
 }
 
-.action-box svg {
-  width: 22px;
-  height: 22px;
-  fill: currentColor;
+.member-name {
+  margin-left: auto;
+  min-width: 0;
+  color: var(--theme-text);
+  font-size: 13px;
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .expand-btn {
@@ -754,23 +866,25 @@ watch(
   justify-content: center;
   gap: 2px;
   width: 100%;
-  margin-top: 12px;
+  margin-top: 10px;
   padding: 6px 0;
   border: none;
   background: transparent;
   color: var(--theme-text-muted);
   font-family: inherit;
-  font-size: 15px;
+  font-size: 13px;
   cursor: pointer;
+  border-radius: var(--theme-radius);
 }
 
 .expand-btn:hover {
+  background: var(--theme-hover);
   color: var(--theme-primary-text);
 }
 
 .expand-btn svg {
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   fill: currentColor;
   transform: rotate(90deg);
   transition: transform 0.2s ease;
@@ -781,39 +895,113 @@ watch(
 }
 
 .drawer-empty {
-  padding: 24px 0;
+  padding: 16px 0;
   color: var(--theme-text-muted);
-  font-size: 15px;
+  font-size: 13px;
   text-align: center;
 }
 
-.drawer-actions {
-  margin-top: 20px;
-  border-top: 1px solid var(--chat-divider);
+/* ============ 底部固定操作区（不随内容滚动）============ */
+.drawer-footer {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 16px 14px;
+}
+
+.footer-btn-row {
+  display: flex;
+  gap: 8px;
+}
+
+.ghost-btn {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--theme-panel-border);
+  border-radius: var(--theme-radius);
+  background: transparent;
+  color: var(--theme-text-muted);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.ghost-btn:hover {
+  border-color: var(--theme-primary);
+  color: var(--theme-primary-text);
+}
+
+.primary-row {
+  width: 100%;
+  min-height: 34px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: var(--theme-radius);
+  background: var(--theme-gradient-primary);
+  color: var(--theme-button-text);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  text-align: center;
+  transition: box-shadow 0.15s ease;
+}
+
+.primary-row:hover {
+  box-shadow: var(--theme-shadow-l1);
 }
 
 .danger-row {
   width: 100%;
-  padding: 12px 0;
+  padding: 8px 6px;
   border: none;
-  border-bottom: 1px solid var(--chat-divider);
   background: transparent;
   color: #ef4444;
   font-family: inherit;
-  font-size: 16px;
+  font-size: 13px;
   cursor: pointer;
+  text-align: center;
+  border-radius: var(--theme-radius);
+  transition: background 0.15s ease;
+}
+
+.danger-row:hover {
+  background: rgba(239, 68, 68, 0.08);
+}
+
+/* ============ 联系人信息行 ============ */
+.contact-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.contact-info .info-row {
+  gap: 8px;
+  margin-bottom: 0;
+  padding: 6px 4px;
+  line-height: 20px;
+}
+
+.contact-info .info-label {
+  width: 88px;
 }
 
 .info-row {
   display: flex;
-  gap: 12px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--chat-divider);
-  font-size: 15px;
+  gap: 10px;
+  padding: 10px 12px;
+  background: transparent;
+  border-radius: var(--theme-radius);
+  font-size: 13px;
+  margin-bottom: 8px;
 }
 
 .info-label {
-  width: 72px;
+  width: 64px;
   flex-shrink: 0;
   color: var(--theme-text-muted);
 }
@@ -823,5 +1011,70 @@ watch(
   min-width: 0;
   color: var(--theme-text);
   word-break: break-word;
+}
+
+.info-value.online {
+  color: var(--theme-primary-text);
+  font-weight: var(--theme-font-title);
+}
+
+.remark-button {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.remark-button > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.remark-button:not(:disabled):hover {
+  color: var(--theme-primary-text);
+}
+
+.remark-button:disabled {
+  cursor: default;
+}
+
+.remark-button .muted {
+  color: var(--theme-text-muted);
+}
+
+.remark-input {
+  width: 100%;
+  height: 24px;
+  margin: -2px 0;
+  padding: 0 6px;
+  border: 1px solid var(--theme-primary);
+  border-radius: var(--theme-radius);
+  background: transparent;
+  color: var(--theme-text);
+  font: inherit;
+  outline: none;
+}
+
+@media (max-width: 640px) {
+  .contact-info .info-row {
+    flex-direction: column;
+    gap: 2px;
+    padding-right: 0;
+    padding-left: 0;
+  }
+
+  .contact-info .info-label {
+    width: auto;
+  }
+
+  .contact-info .info-value {
+    flex: none;
+    width: 100%;
+  }
 }
 </style>

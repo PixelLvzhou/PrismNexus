@@ -122,14 +122,18 @@ const submit = () => {
 }
 
 .announcement-dialog {
+  /* teleport 到 body 后不再继承聊天页的 4px 圆角，这里重新声明 */
+  --theme-radius: 4px;
+
   display: flex;
   flex-direction: column;
   width: min(720px, 92vw);
   height: min(560px, 82vh);
   overflow: hidden;
-  border-radius: 8px;
-  background: var(--theme-surface);
-  box-shadow: var(--theme-shadow);
+  border: 1px solid var(--theme-panel-border);
+  border-radius: var(--theme-radius);
+  background: var(--theme-panel-surface);
+  box-shadow: var(--theme-shadow-l4);
 }
 
 .dialog-head {
@@ -139,7 +143,7 @@ const submit = () => {
   justify-content: center;
   height: 48px;
   flex-shrink: 0;
-  border-bottom: 1px solid var(--chat-divider);
+  padding: 0 20px;
 }
 
 .head-title {
@@ -158,9 +162,9 @@ const submit = () => {
   height: 28px;
   padding: 0 16px;
   border: none;
-  border-radius: 5px;
-  background: var(--theme-primary);
-  color: #fff;
+  border-radius: var(--theme-radius);
+  background: var(--theme-gradient-primary);
+  color: var(--theme-button-text);
   font-family: inherit;
   font-size: 12px;
   cursor: pointer;
@@ -175,9 +179,8 @@ const submit = () => {
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 8px 14px;
+  padding: 4px 14px 8px;
   flex-shrink: 0;
-  border-bottom: 1px solid var(--chat-divider);
 }
 
 .tool {
@@ -188,7 +191,7 @@ const submit = () => {
   height: 28px;
   padding: 0;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--theme-radius);
   background: transparent;
   color: var(--theme-text-muted);
   cursor: pointer;
@@ -212,11 +215,13 @@ const submit = () => {
 
 .announcement-input {
   flex: 1;
-  width: 100%;
+  width: auto;
   min-height: 0;
-  padding: 16px;
+  margin: 0 16px 16px;
+  padding: 14px;
   border: none;
-  background: var(--theme-surface);
+  border-radius: var(--theme-radius);
+  background: var(--theme-surface-muted);
   color: var(--theme-text);
   font-family: inherit;
   font-size: 14px;
@@ -232,8 +237,12 @@ const submit = () => {
 .announcement-readonly {
   flex: 1;
   min-height: 0;
-  padding: 16px;
+  margin: 0 16px 16px;
+  padding: 14px;
   overflow-y: auto;
+  border: none;
+  border-radius: var(--theme-radius);
+  background: var(--theme-surface-muted);
   color: var(--theme-text);
   font-size: 14px;
   line-height: 1.7;

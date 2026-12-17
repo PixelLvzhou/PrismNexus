@@ -7,7 +7,7 @@
       <NavbarRight />
     </nav>
     
-    <div class="main-content">
+    <div class="main-content" :class="{ 'is-chat-page': isChatPage }">
       <router-view></router-view>
     </div>
     
@@ -41,6 +41,9 @@ interface MenuItem {
 
 const showPanel = ref(false);
 const navigationMenu = ref<MenuItem[]>([]);
+
+/** 聊天页需要自行控制四边统一留白，单独标记 */
+const isChatPage = computed(() => route.name === 'HomeChatRoom');
 
 const navbarItems = computed(() => {
   return navigationMenu.value
@@ -128,6 +131,12 @@ onUnmounted(() => {
   overflow: hidden;
   position: relative;
   z-index: 1;
+}
+
+/* 聊天页自带四边等距留白：取消通用左右内边距，并抵扣导航栏 15px 下间距 */
+.main-content.is-chat-page {
+  padding: 0;
+  margin-top: -15px;
 }
 
 @media (max-width: 1024px) {

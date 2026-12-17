@@ -67,15 +67,19 @@ const close = () => {
   align-items: center;
   justify-content: center;
   background: var(--theme-overlay);
-  backdrop-filter: blur(2px);
 }
 
 .confirm-dialog {
+  /* teleport 到 body 后不再继承聊天页的 4px 圆角，这里重新声明 */
+  --theme-radius: 4px;
+
   width: 320px;
   padding: 28px 24px 20px;
-  border-radius: 8px;
-  background: var(--theme-surface);
-  box-shadow: var(--theme-shadow);
+  overflow: hidden;
+  border: 1px solid var(--theme-panel-border);
+  border-radius: var(--theme-radius);
+  background: var(--theme-panel-surface);
+  box-shadow: var(--theme-shadow-l4);
   text-align: center;
 }
 
@@ -114,8 +118,8 @@ const close = () => {
   flex: 1;
   height: 36px;
   border: none;
-  border-radius: 6px;
-  background: var(--chat-dialog-muted);
+  border-radius: var(--theme-radius);
+  background: var(--theme-surface-muted);
   color: var(--theme-text);
   font-family: inherit;
   font-size: 13px;
@@ -125,6 +129,7 @@ const close = () => {
 
 .action-btn.danger {
   color: #ef4444;
+  font-weight: 600;
 }
 
 .action-btn:disabled {

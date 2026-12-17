@@ -6,6 +6,7 @@ import request from '@/utils/request';
 const userInfo = ref<{
   id: number | null;
   username: string;
+  account: string;
   email: string;
   role: string;
   avatar_url: string | null;
@@ -13,6 +14,7 @@ const userInfo = ref<{
 }>({
   id: null,
   username: '',
+  account: '',
   email: '',
   role: 'user',
   avatar_url: null,
@@ -59,6 +61,7 @@ const initUserInfo = async () => {
       userInfo.value = {
         id: data.user?.id || getUserIdFromToken(),
         username: data.user?.username || '',
+        account: data.user?.account || '',
         email: data.user?.email || '',
         role: data.user?.role || 'user',
         avatar_url: data.user?.avatar_url || null,
@@ -89,6 +92,7 @@ const resetUserInfo = () => {
   userInfo.value = {
     id: null,
     username: '',
+    account: '',
     email: '',
     role: 'user',
     avatar_url: null,

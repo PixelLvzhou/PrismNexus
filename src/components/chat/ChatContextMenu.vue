@@ -44,10 +44,10 @@ const emit = defineEmits<{
 }>();
 
 const MENU_WIDTH = 150;
-const ITEM_HEIGHT = 36;
+const ITEM_HEIGHT = 40;
 
 const menuStyle = computed(() => {
-  const height = props.items.length * ITEM_HEIGHT + 8;
+  const height = props.items.length * ITEM_HEIGHT;
   const left = Math.max(8, Math.min(props.x, window.innerWidth - MENU_WIDTH - 8));
   const top = Math.max(8, Math.min(props.y, window.innerHeight - height - 8));
   return {
@@ -71,12 +71,16 @@ const choose = (key: string) => {
 }
 
 .context-menu {
+  /* teleport 到 body 后不再继承聊天页的 4px 圆角，这里重新声明 */
+  --theme-radius: 4px;
+
   position: fixed;
-  padding: 4px 0;
-  border: 1px solid var(--theme-border);
-  border-radius: 6px;
-  background: var(--theme-surface);
-  box-shadow: var(--theme-shadow);
+  padding: 0;
+  overflow: hidden;
+  border: none;
+  border-radius: var(--theme-radius);
+  background: var(--theme-panel-surface);
+  box-shadow: var(--theme-shadow-l4);
 }
 
 .menu-item {
@@ -93,11 +97,21 @@ const choose = (key: string) => {
   cursor: pointer;
 }
 
-.menu-item:hover {
-  background: var(--theme-hover);
+.menu-item:hover,
+.menu-item:focus-visible {
+  outline: none;
+  background: var(--theme-gradient-primary);
+  color: var(--theme-button-text);
 }
 
 .menu-item.danger {
+  background: rgba(220, 38, 38, 0.1);
   color: #ef4444;
+}
+
+.menu-item.danger:hover,
+.menu-item.danger:focus-visible {
+  background: #dc2626;
+  color: #fff;
 }
 </style>

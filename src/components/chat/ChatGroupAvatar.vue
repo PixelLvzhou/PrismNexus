@@ -33,7 +33,7 @@ const initial = computed(() => (props.name || '群').slice(0, 1));
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border-radius: 10px;
+  border-radius: 4px;
   background: linear-gradient(135deg, var(--theme-primary), #7c3aed);
   color: #fff;
   font-weight: 600;

@@ -289,19 +289,22 @@ const confirm = async () => {
   align-items: center;
   justify-content: center;
   background: var(--theme-overlay);
-  backdrop-filter: blur(4px);
 }
 
 .manage-dialog {
+  /* teleport 到 body 后不再继承聊天页的 4px 圆角，这里重新声明 */
+  --theme-radius: 4px;
+
   display: flex;
   width: 760px;
   max-width: calc(100vw - 80px);
   height: 520px;
   max-height: 80vh;
   overflow: hidden;
-  background: var(--theme-surface);
-  border: 1px solid var(--theme-border);
-  box-shadow: var(--theme-shadow);
+  background: var(--theme-panel-surface);
+  border: 1px solid var(--theme-panel-border);
+  border-radius: var(--theme-radius);
+  box-shadow: var(--theme-shadow-l4);
 }
 
 .pane-left {
@@ -310,8 +313,10 @@ const confirm = async () => {
   width: 300px;
   flex-shrink: 0;
   min-height: 0;
-  border-right: 1px solid var(--theme-border);
-  background: var(--chat-dialog-muted);
+  margin: 12px;
+  border: none;
+  border-radius: var(--theme-radius);
+  background: transparent;
 }
 
 .pane-search {
@@ -322,9 +327,9 @@ const confirm = async () => {
   padding: 0 10px;
   height: 34px;
   flex-shrink: 0;
-  border: 1px solid var(--theme-border);
-  border-radius: 6px;
-  background: var(--chat-dialog-muted);
+  border: none;
+  border-radius: var(--theme-radius);
+  background: var(--chat-search-bg);
 }
 
 .pane-search svg {
@@ -421,7 +426,7 @@ const confirm = async () => {
   width: 18px;
   height: 18px;
   flex-shrink: 0;
-  border: 1px solid var(--theme-border);
+  border: 1px solid var(--theme-panel-border);
   border-radius: 50%;
   background: var(--theme-surface);
 }
@@ -434,7 +439,7 @@ const confirm = async () => {
 .select-dot svg {
   width: 13px;
   height: 13px;
-  fill: #fff;
+  fill: var(--theme-button-text);
 }
 
 .candidate-name {
@@ -498,7 +503,10 @@ const confirm = async () => {
 }
 
 .selected-list {
+  display: flex;
   flex: 1;
+  flex-direction: column;
+  gap: 6px;
   min-height: 0;
   overflow-y: auto;
   padding: 0 20px;
@@ -508,7 +516,9 @@ const confirm = async () => {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 7px 0;
+  padding: 6px 10px;
+  border-radius: var(--theme-radius);
+  background: var(--theme-surface-muted);
 }
 
 .selected-name {
@@ -558,7 +568,7 @@ const confirm = async () => {
   height: 36px;
   padding: 0 20px;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--theme-radius);
   font-family: inherit;
   font-size: 13px;
   font-weight: 400;
@@ -566,8 +576,9 @@ const confirm = async () => {
 }
 
 .confirm-btn {
-  background: var(--theme-primary);
-  color: #fff;
+  background: var(--theme-gradient-primary);
+  color: var(--theme-button-text);
+  font-weight: 600;
 }
 
 .confirm-btn:disabled {
@@ -576,7 +587,7 @@ const confirm = async () => {
 }
 
 .cancel-btn {
-  background: var(--chat-dialog-muted);
+  background: var(--theme-surface-muted);
   color: var(--theme-text);
 }
 </style>

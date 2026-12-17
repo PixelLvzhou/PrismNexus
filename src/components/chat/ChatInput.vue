@@ -110,6 +110,8 @@ const {
   clearQuoteMessage,
   currentUserId,
   activeConversationId,
+  getMessageDraft,
+  setMessageDraft,
 } = useChatStore();
 
 const quotedSenderName = computed(() => {
@@ -220,7 +222,9 @@ const emojiGroups: EmojiGroup[] = [
   },
 ];
 
-const draft = ref('');
+const draft = ref(
+  activeConversationId.value === null ? '' : getMessageDraft(activeConversationId.value)
+);
 const showEmoji = ref(false);
 const activeGroup = ref('smile');
 const inputRef = ref<HTMLTextAreaElement | null>(null);
@@ -242,6 +246,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+  emit('typing-change', false);
   document.removeEventListener('mousedown', handleOutsideClick);
 });
 
@@ -249,8 +254,39 @@ const currentEmojis = computed(
   () => emojiGroups.find(group => group.key === activeGroup.value)?.emojis || []
 );
 
+let restoringDraft = false;
+
 watch(draft, (value) => {
-  emit('typing-change', value.trim().length > 0);
+  const conversationId = activeConversationId.value;
+  if (conversationId !== null) {
+    setMessageDraft(conversationId, value);
+  }
+  if (!restoringDraft) {
+    emit('typing-change', value.trim().length > 0);
+  }
+});
+
+watch(activeConversationId, (conversationId, previousConversationId) => {
+  if (previousConversationId !== null) {
+    setMessageDraft(previousConversationId, draft.value);
+  }
+
+  restoringDraft = true;
+  showEmoji.value = false;
+  showPendingPreview.value = false;
+  pendingImage.value = null;
+  if (imageInput.value) imageInput.value.value = '';
+
+  draft.value = conversationId === null ? '' : getMessageDraft(conversationId);
+  emit('typing-change', false);
+
+  nextTick(() => {
+    restoringDraft = false;
+    const input = inputRef.value;
+    if (!input) return;
+    input.focus();
+    input.selectionStart = input.selectionEnd = draft.value.length;
+  });
 });
 
 const focusInput = () => {
@@ -324,7 +360,10 @@ const applyImageFile = async (file: File) => {
     return;
   }
 
+  const conversationId = activeConversationId.value;
   const base64 = await compressImage(file);
+  if (conversationId !== activeConversationId.value) return;
+
   pendingImage.value = { dataUrl: base64, base64 };
   focusInput();
 };
@@ -397,27 +436,27 @@ const handleKeydown = (event: KeyboardEvent) => {
 </script>
 
 <style scoped>
+/* ============ 输入模块（无底色悬浮卡片 · 仅外层 16px 内边距）============ */
 .chat-input {
   position: relative;
-  padding: 14px 18px 16px;
-  border-top: 1px solid var(--theme-border);
-  background: var(--chat-input-bg);
   flex-shrink: 0;
+  padding: 16px;
+  background: transparent;
+  border: 1px solid var(--theme-panel-border);
+  border-radius: var(--theme-radius);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--theme-shadow-l3), 0 20px 48px -20px rgba(0, 0, 0, 0.5);
 }
 
 .input-card {
   position: relative;
   display: flex;
   flex-direction: column;
+  gap: 8px;
   min-height: 156px;
-  border: 1px solid var(--theme-border);
-  border-radius: 10px;
-  background: var(--chat-input-bg);
-  transition: border-color 0.2s ease;
-}
-
-.input-card:focus-within {
-  border-color: var(--theme-primary);
+  border: none;
+  border-radius: var(--theme-radius);
+  background: transparent;
 }
 
 .message-input {
@@ -425,7 +464,7 @@ const handleKeydown = (event: KeyboardEvent) => {
   width: 100%;
   min-height: 106px;
   max-height: 220px;
-  padding: 16px 18px 8px;
+  padding: 0;
   border: none;
   background: transparent;
   color: var(--theme-text);
@@ -447,7 +486,7 @@ const handleKeydown = (event: KeyboardEvent) => {
 .image-preview {
   position: relative;
   align-self: flex-start;
-  margin: 12px 16px 0;
+  margin: 0;
 }
 
 .image-preview img {
@@ -456,7 +495,7 @@ const handleKeydown = (event: KeyboardEvent) => {
   height: 108px;
   object-fit: cover;
   border: 1px solid var(--theme-border);
-  border-radius: 6px;
+  border-radius: var(--theme-radius);
   cursor: zoom-in;
 }
 
@@ -483,10 +522,10 @@ const handleKeydown = (event: KeyboardEvent) => {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 10px 16px 0;
+  margin: 0;
   padding: 6px 10px;
   border-left: 2px solid var(--theme-primary);
-  border-radius: 4px;
+  border-radius: var(--theme-radius);
   background: var(--theme-hover);
 }
 
@@ -519,7 +558,7 @@ const handleKeydown = (event: KeyboardEvent) => {
   height: 22px;
   padding: 0;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--theme-radius);
   background: transparent;
   color: var(--theme-text-muted);
   font-size: 18px;
@@ -536,7 +575,7 @@ const handleKeydown = (event: KeyboardEvent) => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 4px 12px 12px;
+  padding: 0;
 }
 
 .toolbar-left,
@@ -554,7 +593,7 @@ const handleKeydown = (event: KeyboardEvent) => {
   height: 36px;
   padding: 0;
   border: none;
-  border-radius: 5px;
+  border-radius: var(--theme-radius);
   background: transparent;
   color: var(--theme-text-muted);
   cursor: pointer;
@@ -581,25 +620,35 @@ const handleKeydown = (event: KeyboardEvent) => {
 .send-btn {
   height: 36px;
   padding: 0 22px;
-  border: 1px solid var(--theme-primary);
-  border-radius: 6px;
-  background: var(--theme-primary);
+  border: none;
+  border-radius: var(--theme-radius);
+  background: var(--theme-gradient-primary);
   color: var(--theme-button-text);
   font-family: inherit;
   font-size: 14px;
+  font-weight: var(--theme-font-heading);
   cursor: pointer;
-  transition: opacity 0.2s ease, background 0.2s ease;
+  box-shadow: var(--theme-shadow-l1);
+  transition: transform var(--theme-transition-fast) ease,
+              box-shadow var(--theme-transition-fast) ease,
+              background var(--theme-transition-fast) ease;
 }
 
 .send-btn:hover:not(:disabled) {
-  opacity: 0.88;
+  background: var(--theme-gradient-primary-hover);
+  box-shadow: var(--theme-shadow-l2);
+}
+
+.send-btn:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 .send-btn:disabled {
-  border-color: var(--theme-border);
   background: var(--theme-surface-muted);
+  box-shadow: none;
   color: var(--theme-text-muted);
   cursor: not-allowed;
+  opacity: 0.4;
 }
 
 .emoji-panel {
@@ -610,9 +659,9 @@ const handleKeydown = (event: KeyboardEvent) => {
   width: 360px;
   overflow: hidden;
   border: 1px solid var(--theme-border);
-  border-radius: 8px;
+  border-radius: var(--theme-radius);
   background: var(--theme-surface);
-  box-shadow: var(--theme-shadow);
+  box-shadow: var(--theme-shadow-l2);
 }
 
 .emoji-tabs {
@@ -620,7 +669,7 @@ const handleKeydown = (event: KeyboardEvent) => {
   align-items: center;
   gap: 2px;
   padding: 6px 8px;
-  border-bottom: 1px solid var(--chat-divider);
+  border-bottom: 1px solid var(--theme-panel-border);
 }
 
 .emoji-tab {
@@ -628,7 +677,7 @@ const handleKeydown = (event: KeyboardEvent) => {
   height: 30px;
   padding: 0;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--theme-radius);
   background: transparent;
   color: var(--theme-text-muted);
   font-family: inherit;
@@ -662,7 +711,7 @@ const handleKeydown = (event: KeyboardEvent) => {
   height: 40px;
   padding: 0;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--theme-radius);
   background: transparent;
   font-size: 23px;
   line-height: 1;

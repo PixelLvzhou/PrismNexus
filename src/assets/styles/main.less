@@ -1,96 +1,35 @@
-// 导入变量文件
+// ============================================================
+// 全局样式入口
+// CSS 变量（--theme-*）由 App.vue + useTheme.ts 动态注入，
+// 两套主题（安全辉光 dark / 晨曦浅色 light）在 useTheme.ts 中定义，
+// 这里只保留 Tailwind 指令 + 不参与主题体系的局部样式。
+// ============================================================
+
 @import './variables.less';
-
-// 主题变量（默认暗色，浅色主题通过 html[data-theme="light"] 覆盖）
-:root {
-  color-scheme: dark;
-  --theme-primary: #5fcd98;
-  --theme-primary-text: #5fcd98;
-  --theme-darker-primary: #1a5c3a;
-  --theme-secondary: #c0c5ce;
-  --theme-background: #121212;
-  --theme-surface: #000000;
-  --theme-surface-muted: #1a1a1a;
-  --theme-surface-glass: rgba(0, 0, 0, 0.5);
-  --theme-bubble: #2a2a2a;
-  --chat-rail-bg: var(--theme-surface);
-  --chat-list-bg: var(--theme-surface);
-  --chat-selected-bg: var(--theme-primary-soft);
-  --chat-selected-text: var(--theme-primary-text);
-  --chat-window-bg: transparent;
-  --chat-input-bg: var(--theme-surface);
-  --chat-divider: rgba(255, 255, 255, 0.1);
-  --chat-dialog-muted: var(--theme-surface-muted);
-  --chat-search-bg: #1d1d1d;
-  --chat-search-border: rgba(255, 255, 255, 0.07);
-  --theme-text: #ffffff;
-  --theme-text-muted: #888888;
-  --theme-border: rgba(255, 255, 255, 0.14);
-  --theme-hover: rgba(255, 255, 255, 0.08);
-  --theme-overlay: rgba(0, 0, 0, 0.7);
-  --theme-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
-  --theme-glow: 0 0 12px rgba(95, 205, 152, 0.35);
-  --theme-primary-soft: rgba(95, 205, 152, 0.18);
-  --theme-grid-color: rgba(128, 128, 128, 0.1);
-  --theme-particle: #3c3c3c;
-  --theme-button-text: #000000;
-}
-
-html[data-theme="light"] {
-  color-scheme: light;
-  --theme-primary: #0ea66b;
-  --theme-primary-text: #0a7d4f;
-  --theme-darker-primary: #087a4b;
-  --theme-secondary: #5b6b62;
-  --theme-background: #ffffff;
-  --theme-surface: #ffffff;
-  --theme-surface-muted: #eef2ef;
-  --theme-surface-glass: rgba(255, 255, 255, 0.82);
-  --theme-bubble: #eef2ef;
-  --chat-rail-bg: #e8e8e8;
-  --chat-list-bg: #ededf0;
-  --chat-selected-bg: #0fa36a;
-  --chat-selected-text: #ffffff;
-  --chat-window-bg: #fafafa;
-  --chat-input-bg: #fafafa;
-  --chat-divider: rgba(0, 0, 0, 0.06);
-  --chat-dialog-muted: #ededf0;
-  --chat-search-bg: #ffffff;
-  --chat-search-border: transparent;
-  --theme-text: #16211b;
-  --theme-text-muted: #64756b;
-  --theme-border: #d8e8df;
-  --theme-hover: rgba(14, 166, 107, 0.1);
-  --theme-overlay: rgba(12, 30, 22, 0.32);
-  --theme-shadow: 0 6px 20px rgba(12, 60, 38, 0.1);
-  --theme-glow: 0 0 14px rgba(14, 166, 107, 0.3);
-  --theme-primary-soft: rgba(14, 166, 107, 0.16);
-  --theme-grid-color: rgba(16, 24, 20, 0.06);
-  --theme-particle: #a7bdb0;
-  --theme-button-text: #ffffff;
-}
-
-html,
-body {
-  background-color: var(--theme-background);
-}
-
-// 隐藏滚动条的全局样式
-::-webkit-scrollbar {
-  display: none;
-}
-
-* {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
 
 // Tailwind CSS 基础指令
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-// 自定义Tailwind样式扩展
+// -----------------------------------------------------------------
+// 基础页面 reset（简单层，色彩交 --theme-* 动态注入）
+// -----------------------------------------------------------------
+html,
+body {
+  background-color: var(--theme-background);
+  color: var(--theme-text);
+}
+
+// 隐藏滚动条
+::-webkit-scrollbar {
+  display: none;
+}
+* {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 @layer base {
   body {
     font-family: @font-family;
@@ -103,84 +42,25 @@ body {
   }
 }
 
-// 链接样式
-a {
-  color: @primary-color;
-  text-decoration: none;
-  transition: @transition-base;
-
-  &:hover {
-    color: darken(@primary-color, 10%);
-  }
-}
-
-// 按钮基础样式
-.btn {
-  display: inline-block;
-  padding: @spacing-sm @spacing-md;
-  border: 1px solid var(--theme-border);
-  border-radius: @border-radius;
-  background-color: var(--theme-surface-muted);
-  color: var(--theme-text);
-  font-size: @font-size-base;
-  cursor: pointer;
-  transition: @transition-base;
-  text-decoration: none;
-
-  &:hover {
-    background-color: @primary-color;
-    color: white;
-    border-color: @primary-color;
-  }
-
-  &.btn-primary {
-    background-color: @primary-color;
-    color: white;
-    border-color: @primary-color;
-
-    &:hover {
-      background-color: darken(@primary-color, 10%);
-    }
-  }
-}
-
-// 容器样式
-.container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 @spacing-md;
-}
-
-// 卡片样式
-.card {
-  background-color: var(--theme-surface);
-  border-radius: @border-radius;
-  box-shadow: @box-shadow;
-  padding: @spacing-lg;
-  transition: @transition-base;
-
-  &:hover {
-    box-shadow: @box-shadow-hover;
-  }
-}
-
-// 主题切换：以点击位置为圆心的扩散过渡
+// -----------------------------------------------------------------
+// 主题切换过渡（view-transition API 扩散式切换）
+// -----------------------------------------------------------------
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
 }
-
 ::view-transition-old(root) {
   z-index: 1;
 }
-
 ::view-transition-new(root) {
   z-index: 9999;
 }
 
-// ---------------------------------------------------------------- 精致滑杆（PDF 标注栏 / 元素面板共用）
-// 由组件通过内联 --range-progress 传入已填充比例，轨道按该比例着色。
+// -----------------------------------------------------------------
+// 精致滑杆（PDF 标注栏 / 元素面板共用）
+// 由组件通过内联 --range-progress 传入已填充比例
+// -----------------------------------------------------------------
 .pdf-range {
   --range-progress: 0%;
   -webkit-appearance: none;
@@ -208,8 +88,6 @@ a {
     appearance: none;
     width: 12px;
     height: 12px;
-    /* 轨道 4px、圆点 12px：-4px 让圆心严格落在轨道中线上。
-       不用 border 而用 box-shadow 画外环，避免 border 计入尺寸导致偏移。 */
     margin-top: -4px;
     border: none;
     border-radius: 50%;
@@ -260,21 +138,12 @@ a {
     transform: scale(1.1);
   }
 
-  &.pdf-range--sm {
-    width: 68px;
-  }
-
-  &.pdf-range--wide {
-    width: 100%;
-  }
-
-  &:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-  }
+  &.pdf-range--sm { width: 68px; }
+  &.pdf-range--wide { width: 100%; }
+  &:disabled { opacity: 0.45; cursor: not-allowed; }
 }
 
-// 滑杆右侧的数值胶囊：等宽数字，避免拖动时宽度跳动
+// 滑杆右侧数值胶囊
 .pdf-value {
   min-width: 42px;
   padding: 2px 7px;
@@ -289,7 +158,9 @@ a {
   line-height: 1.5;
 }
 
-/* ===== 角色名牌：同色渐变流光 + 呼吸微闪 + 立体质感 ===== */
+// -----------------------------------------------------------------
+// 角色名牌（与主题体系解耦，保留原渐变流光动画）
+// -----------------------------------------------------------------
 .role-badge {
   position: relative;
   display: inline-block;
@@ -297,29 +168,23 @@ a {
   isolation: isolate;
   color: #ffffff;
   text-shadow: 0 1px 1px rgba(0, 0, 0, 0.32);
-  /* 立体倒角：顶部高光 + 底部内阴影，呼吸动画会复用这层 */
   --role-bevel:
     inset 0 1px 0 rgba(255, 255, 255, 0.38),
     inset 0 -1px 0 rgba(0, 0, 0, 0.26);
-  /* 流光色带：左右两侧取名牌同色系，核心为高亮，由各角色覆盖 */
   --role-sheen-a: rgba(255, 255, 255, 0.35);
   --role-sheen-b: rgba(255, 255, 255, 0.95);
   --role-sheen-c: rgba(255, 255, 255, 0.35);
   --role-glow: rgba(255, 255, 255, 0.28);
   --role-rim: rgba(255, 255, 255, 0.85);
   background-image:
-    /* 顶部镜面反光 */
     radial-gradient(130% 170% at 50% -55%, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 62%),
-    /* 上亮下暗的纵向过渡，拉开层次厚度 */
     linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 46%, rgba(0, 0, 0, 0.22) 100%),
-    /* 细密斜纹，带来金属 / 丝绸质感 */
     repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.05) 0 1px, rgba(255, 255, 255, 0) 1px 3px),
     var(--role-bg, linear-gradient(135deg, #64748b 0%, #475569 100%));
   background-size: 100% 100%;
   box-shadow: var(--role-bevel), 0 1px 6px rgba(0, 0, 0, 0.22);
   animation: role-badge-breathe 4.8s ease-in-out infinite;
 }
-
 .role-badge.developer {
   --role-bg: linear-gradient(135deg, #ffd700 0%, #d4af37 50%, #b8860b 100%);
   color: #1a1a1a;
@@ -330,7 +195,6 @@ a {
   --role-sheen-b: rgba(255, 252, 232, 0.95);
   --role-sheen-c: rgba(255, 198, 58, 0.6);
 }
-
 .role-badge.admin {
   --role-bg: linear-gradient(135deg, #dc2626 0%, #9333ea 50%, #dc2626 100%);
   --role-glow: rgba(220, 70, 140, 0.52);
@@ -339,7 +203,6 @@ a {
   --role-sheen-b: rgba(255, 226, 234, 0.95);
   --role-sheen-c: rgba(176, 120, 255, 0.55);
 }
-
 .role-badge.user {
   --role-bg: linear-gradient(135deg, #0d9488 0%, #4ade80 50%, #0d9488 100%);
   --role-glow: rgba(74, 222, 160, 0.5);
@@ -348,7 +211,6 @@ a {
   --role-sheen-b: rgba(236, 255, 246, 0.95);
   --role-sheen-c: rgba(74, 222, 128, 0.55);
 }
-
 .role-badge.all {
   --role-bg: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #6366f1 100%);
   --role-glow: rgba(168, 110, 250, 0.52);
@@ -357,8 +219,6 @@ a {
   --role-sheen-b: rgba(240, 232, 255, 0.95);
   --role-sheen-c: rgba(192, 120, 255, 0.55);
 }
-
-/* 渐变流光：名牌同色系色带 + 高亮核心，斜向从左扫到右，循环无接缝 */
 .role-badge::before {
   content: '';
   position: absolute;
@@ -377,14 +237,11 @@ a {
     rgba(255, 255, 255, 0) 100%
   );
   mix-blend-mode: screen;
-  /* 柔化光带两端与上下边缘，避免出现硬切边 */
   filter: blur(4px);
   transform: translateX(-160%) skewX(-18deg);
   animation: role-badge-sheen 4.8s linear infinite;
   pointer-events: none;
 }
-
-/* 呼吸描边：同色内圈缓慢明暗，外圈光晕由元素自身的 --role-glow 负责 */
 .role-badge::after {
   content: '';
   position: absolute;
@@ -395,40 +252,18 @@ a {
   opacity: 0.3;
   animation: role-badge-rim 4.8s ease-in-out infinite;
 }
-
 @keyframes role-badge-sheen {
-  0% {
-    transform: translateX(-160%) skewX(-18deg);
-  }
-  100% {
-    transform: translateX(260%) skewX(-18deg);
-  }
+  0% { transform: translateX(-160%) skewX(-18deg); }
+  100% { transform: translateX(260%) skewX(-18deg); }
 }
-
 @keyframes role-badge-rim {
-  0%,
-  100% {
-    opacity: 0.28;
-  }
-  50% {
-    opacity: 1;
-  }
+  0%, 100% { opacity: 0.28; }
+  50% { opacity: 1; }
 }
-
 @keyframes role-badge-breathe {
-  0%,
-  100% {
-    box-shadow: var(--role-bevel), 0 1px 6px rgba(0, 0, 0, 0.22);
-  }
-  50% {
-    box-shadow: var(--role-bevel), 0 1px 6px rgba(0, 0, 0, 0.22), 0 0 10px var(--role-glow), 0 0 20px var(--role-glow);
-  }
+  0%, 100% { box-shadow: var(--role-bevel), 0 1px 6px rgba(0, 0, 0, 0.22); }
+  50% { box-shadow: var(--role-bevel), 0 1px 6px rgba(0, 0, 0, 0.22), 0 0 10px var(--role-glow), 0 0 20px var(--role-glow); }
 }
-
 @media (prefers-reduced-motion: reduce) {
-  .role-badge,
-  .role-badge::before,
-  .role-badge::after {
-    animation: none;
-  }
+  .role-badge, .role-badge::before, .role-badge::after { animation: none; }
 }

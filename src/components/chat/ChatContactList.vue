@@ -368,14 +368,19 @@ const getStatusText = (request: FriendRequest) => {
 </script>
 
 <style scoped>
+/* 通讯录列表栏：透明内容区，由父级统一卡片承载边框 */
 .list-panel {
   display: flex;
   flex-direction: column;
-  width: 368px;
+  height: 100%;
   flex-shrink: 0;
   min-height: 0;
-  background: var(--chat-list-bg);
-  border-right: 1px solid var(--theme-border);
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: hidden;
 }
 
 .list-search {
@@ -383,12 +388,13 @@ const getStatusText = (request: FriendRequest) => {
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 40px;
-  margin: 14px;
-  padding: 0 14px;
+  height: 36px;
+  /* 垂直方向居中于头部行，与左侧 logo 中心线对齐 */
+  margin: calc((var(--sidebar-header-height, 88px) - 36px) / 2) 16px;
+  padding: 0 12px;
   flex-shrink: 0;
-  border: 1px solid var(--chat-search-border);
-  border-radius: 6px;
+  border: none;
+  border-radius: var(--theme-radius);
   background: var(--chat-search-bg);
 }
 
@@ -481,7 +487,7 @@ const getStatusText = (request: FriendRequest) => {
   gap: 5px;
   padding: 4px 8px;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--theme-radius);
   background: transparent;
   color: var(--theme-text);
   font-family: inherit;
@@ -550,7 +556,7 @@ const getStatusText = (request: FriendRequest) => {
 .entry-name {
   color: var(--theme-text);
   font-size: 16px;
-  font-weight: 600;
+  font-weight: var(--theme-font-title);
 }
 
 .entry-sub {
@@ -565,7 +571,7 @@ const getStatusText = (request: FriendRequest) => {
   min-width: 20px;
   height: 20px;
   padding: 0 6px;
-  border-radius: 10px;
+  border-radius: var(--theme-radius);
   background: var(--theme-primary);
   color: var(--theme-button-text);
   font-size: 11px;
@@ -595,9 +601,8 @@ const getStatusText = (request: FriendRequest) => {
   align-items: flex-start;
   gap: 10px;
   padding: 10px;
-  border: 1px solid var(--theme-border);
-  border-radius: 4px;
-  background: var(--chat-dialog-muted);
+  background: var(--theme-surface-muted);
+  border-radius: var(--theme-radius);
 }
 
 .request-main {
@@ -615,7 +620,7 @@ const getStatusText = (request: FriendRequest) => {
 .request-name {
   color: var(--theme-text);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: var(--theme-font-title);
 }
 
 .request-status {
@@ -700,7 +705,7 @@ const getStatusText = (request: FriendRequest) => {
 .toggle-title {
   flex: 1;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: var(--theme-font-title);
   letter-spacing: 1px;
 }
 
@@ -719,33 +724,40 @@ const getStatusText = (request: FriendRequest) => {
 .contact-item {
   display: flex;
   align-items: center;
-  gap: 14px;
-  width: 100%;
-  padding: 11px 16px;
+  gap: 12px;
+  width: calc(100% - 12px);
+  margin: 2px 6px;
+  padding: 10px 12px;
   border: none;
-  border-bottom: 1px solid var(--chat-divider);
+  border-radius: var(--theme-radius);
   background: transparent;
   color: inherit;
   text-align: left;
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition: background var(--theme-transition-fast) ease,
+              box-shadow var(--theme-transition-fast) ease;
 }
 
 .contact-item:hover {
   background: var(--theme-hover);
+  box-shadow: var(--theme-shadow-l1);
 }
 
-.contact-item.selected {
-  background: var(--chat-selected-bg);
+/* 选中态：主题色实色渐变（无透明度），hover 不得覆盖 */
+.contact-item.selected,
+.contact-item.selected:hover {
+  background-image: var(--theme-gradient-primary);
+  background-color: transparent;
 }
 
-.contact-item.selected .contact-name {
-  color: var(--chat-selected-text);
-}
-
+.contact-item.selected .contact-name,
 .contact-item.selected .contact-status,
 .contact-item.selected .remove-btn {
-  color: var(--chat-selected-text);
+  color: var(--theme-button-text);
+}
+
+.contact-item.selected .contact-status {
+  opacity: 0.75;
 }
 
 .contact-name {

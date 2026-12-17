@@ -2,9 +2,18 @@ import { ref, computed, nextTick } from "vue";
 
 export const THEME_KEY = "prism-nexus-theme";
 
-// 主题配置：仅保留黑绿暗色与浅色两套
+// ------------------------------------------------------------------
+// 主题配置（两套）—— 颜色 + 阴影分级 + 渐变 + 字重 + 间距 + 过渡 + 圆角
+// 阴影设计原则：柔和大模糊低透明度，拒绝厚重硬阴影
+//   Level1：列表项、轻 hover 表层
+//   Level2：输入框、消息气泡、普通卡片
+//   Level3：侧边详情面板、悬浮浮层
+//   Level4：弹出菜单、表情选择器、模态弹窗
+// 渐变设计原则：克制使用，仅主按钮 / 己方气泡 / 列表选中态 / Logo
+// ------------------------------------------------------------------
 export const themes = {
   安全辉光: {
+    // —— 色彩（原有 + 新增语义色）——
     primary: "#5fcd98",
     primaryBright: "#8ff5c2",
     primaryText: "#5fcd98",
@@ -25,9 +34,46 @@ export const themes = {
     gridColor: "rgba(128, 128, 128, 0.1)",
     particleBase: "#3c3c3c",
     buttonText: "#000000",
+    // —— 语义气泡色（对方气泡渐变表层，与深色背景拉开层次）——
+    bubble: "linear-gradient(135deg, #2b3f36 0%, #21322b 55%, #1a2822 100%)",
+    // —— 内凹卡片（聊天室模块区块统一视觉）——
+    panelSurface: "#080808",
+    panelBorder: "rgba(255, 255, 255, 0.06)",
+    panelInsetShadow:
+      "inset 0 3px 10px rgba(0, 0, 0, 0.65), inset 0 1px 2px rgba(0, 0, 0, 0.6), inset 0 -1px 0 rgba(255, 255, 255, 0.04)",
+    // —— 阴影分级（柔和大模糊低透明度）——
+    shadowL1: "0 1px 2px rgba(0, 0, 0, 0.3), 0 0 10px rgba(0, 0, 0, 0.15)",
+    shadowL2: "0 2px 4px rgba(0, 0, 0, 0.25), 0 4px 16px rgba(0, 0, 0, 0.2)",
+    shadowL3: "0 4px 8px rgba(0, 0, 0, 0.2), 0 8px 24px rgba(0, 0, 0, 0.25), 0 0 40px rgba(0, 0, 0, 0.15)",
+    shadowL4: "0 6px 12px rgba(0, 0, 0, 0.25), 0 12px 32px rgba(0, 0, 0, 0.3), 0 0 48px rgba(0, 0, 0, 0.2)",
+    // —— 渐变（柔和方向，主题主色系）——
+    gradientPrimary: "linear-gradient(135deg, #5fcd98 0%, #3fa576 100%)",
+    gradientPrimaryHover: "linear-gradient(135deg, #7de4ad 0%, #4bbf86 100%)",
+    gradientSelected: "linear-gradient(135deg, rgba(95, 205, 152, 0.22) 0%, rgba(95, 205, 152, 0.14) 100%)",
+    gradientSelfBubble: "linear-gradient(135deg, #74dda9 0%, #4cbd8d 50%, #35a074 100%)",
+    gradientLogo: "linear-gradient(135deg, #5fcd98 0%, #8ff5c2 100%)",
+    // —— 字重语义 token ——
+    fontWeightTitle: "600",
+    fontWeightHeading: "500",
+    fontWeightBody: "400",
+    fontWeightCaption: "400",
+    // —— 圆角（全局固定 3px）——
+    radius: "3px",
+    // —— 过渡时长（ms）——
+    transitionFast: "180ms",
+    transitionNormal: "260ms",
+    transitionSlow: "380ms",
+    // —— 间距（px）——
+    spacingXs: "4px",
+    spacingSm: "8px",
+    spacingMd: "12px",
+    spacingLg: "16px",
+    spacingXl: "20px",
+    spacingXxl: "24px",
     scheme: "dark",
   },
   晨曦浅色: {
+    // —— 色彩（原有 + 新增语义色）——
     primary: "#0ea66b",
     primaryBright: "#3ddc99",
     primaryText: "#0a7d4f",
@@ -48,6 +94,42 @@ export const themes = {
     gridColor: "rgba(16, 24, 20, 0.06)",
     particleBase: "#a7bdb0",
     buttonText: "#ffffff",
+    // —— 语义气泡色（对方气泡渐变表层，需在内凹卡片底色上保持可辨识）——
+    bubble: "linear-gradient(135deg, #e7f2ec 0%, #d9ebe1 55%, #c9e2d5 100%)",
+    // —— 内凹卡片（聊天室模块区块统一视觉）——
+    panelSurface: "#f4f7f5",
+    panelBorder: "rgba(12, 60, 38, 0.1)",
+    panelInsetShadow:
+      "inset 0 3px 10px rgba(12, 60, 38, 0.1), inset 0 1px 2px rgba(12, 60, 38, 0.06), inset 0 -1px 0 rgba(255, 255, 255, 0.95)",
+    // —— 阴影分级（柔和大模糊低透明度）——
+    shadowL1: "0 1px 2px rgba(12, 60, 38, 0.06), 0 0 10px rgba(12, 60, 38, 0.04)",
+    shadowL2: "0 2px 4px rgba(12, 60, 38, 0.08), 0 4px 14px rgba(12, 60, 38, 0.05)",
+    shadowL3: "0 4px 8px rgba(12, 60, 38, 0.08), 0 8px 20px rgba(12, 60, 38, 0.06), 0 0 32px rgba(12, 60, 38, 0.04)",
+    shadowL4: "0 6px 12px rgba(12, 60, 38, 0.1), 0 12px 28px rgba(12, 60, 38, 0.07), 0 0 40px rgba(12, 60, 38, 0.05)",
+    // —— 渐变（柔和方向，主题主色系）——
+    gradientPrimary: "linear-gradient(135deg, #0ea66b 0%, #087a4b 100%)",
+    gradientPrimaryHover: "linear-gradient(135deg, #14bf7a 0%, #0a8c56 100%)",
+    gradientSelected: "linear-gradient(135deg, rgba(14, 166, 107, 0.18) 0%, rgba(14, 166, 107, 0.12) 100%)",
+    gradientSelfBubble: "linear-gradient(135deg, #0a9660 0%, #07754a 52%, #05563a 100%)",
+    gradientLogo: "linear-gradient(135deg, #0ea66b 0%, #3ddc99 100%)",
+    // —— 字重语义 token ——
+    fontWeightTitle: "600",
+    fontWeightHeading: "500",
+    fontWeightBody: "400",
+    fontWeightCaption: "400",
+    // —— 圆角（全局固定 3px）——
+    radius: "3px",
+    // —— 过渡时长（ms）——
+    transitionFast: "180ms",
+    transitionNormal: "260ms",
+    transitionSlow: "380ms",
+    // —— 间距（px）——
+    spacingXs: "4px",
+    spacingSm: "8px",
+    spacingMd: "12px",
+    spacingLg: "16px",
+    spacingXl: "20px",
+    spacingXxl: "24px",
     scheme: "light",
   },
 } as const;

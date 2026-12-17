@@ -18,7 +18,9 @@ const { themeColors, currentTheme } = useTheme();
 const { initUserInfo } = useUserStore();
 
 const VAR_MAP: Record<Exclude<keyof ThemeColors, 'scheme'>, string> = {
+  // —— 色彩（原有）——
   primary: '--theme-primary',
+  primaryBright: '--theme-primary-bright',
   primaryText: '--theme-primary-text',
   darkerPrimary: '--theme-darker-primary',
   secondary: '--theme-secondary',
@@ -37,6 +39,40 @@ const VAR_MAP: Record<Exclude<keyof ThemeColors, 'scheme'>, string> = {
   gridColor: '--theme-grid-color',
   particleBase: '--theme-particle',
   buttonText: '--theme-button-text',
+  bubble: '--theme-bubble',
+  // —— 内凹卡片（聊天室模块区块）——
+  panelSurface: '--theme-panel-surface',
+  panelBorder: '--theme-panel-border',
+  panelInsetShadow: '--theme-panel-inset-shadow',
+  // —— 阴影分级 Level1~Level4 ——
+  shadowL1: '--theme-shadow-l1',
+  shadowL2: '--theme-shadow-l2',
+  shadowL3: '--theme-shadow-l3',
+  shadowL4: '--theme-shadow-l4',
+  // —— 渐变 token ——
+  gradientPrimary: '--theme-gradient-primary',
+  gradientPrimaryHover: '--theme-gradient-primary-hover',
+  gradientSelected: '--theme-gradient-selected',
+  gradientSelfBubble: '--theme-gradient-self-bubble',
+  gradientLogo: '--theme-gradient-logo',
+  // —— 字重语义 token ——
+  fontWeightTitle: '--theme-font-title',
+  fontWeightHeading: '--theme-font-heading',
+  fontWeightBody: '--theme-font-body',
+  fontWeightCaption: '--theme-font-caption',
+  // —— 圆角（全局固定 3px）——
+  radius: '--theme-radius',
+  // —— 过渡时长 ——
+  transitionFast: '--theme-transition-fast',
+  transitionNormal: '--theme-transition-normal',
+  transitionSlow: '--theme-transition-slow',
+  // —— 间距 ——
+  spacingXs: '--theme-spacing-xs',
+  spacingSm: '--theme-spacing-sm',
+  spacingMd: '--theme-spacing-md',
+  spacingLg: '--theme-spacing-lg',
+  spacingXl: '--theme-spacing-xl',
+  spacingXxl: '--theme-spacing-xxl',
 };
 
 const updateCssVariables = () => {
@@ -89,6 +125,15 @@ watch(currentTheme, () => {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+}
+
+/* 聊天页搜索框底色（浅色主题 / 深色主题各一档固定色） */
+:root {
+  --chat-search-bg: #e6e6e8;
+}
+
+:root[data-theme='dark'] {
+  --chat-search-bg: #454547;
 }
 
 html, body {

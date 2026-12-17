@@ -156,6 +156,9 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .image-preview-mask {
+  /* teleport 到 body 后不再继承聊天页的 4px 圆角，这里重新声明 */
+  --theme-radius: 4px;
+
   position: fixed;
   inset: 0;
   z-index: 3000;
@@ -164,8 +167,7 @@ onBeforeUnmount(() => {
   justify-content: center;
   overflow: hidden;
   padding: 24px;
-  background: rgba(8, 8, 10, 0.9);
-  backdrop-filter: blur(8px);
+  background: var(--theme-overlay);
   animation: mask-in 0.18s ease;
 }
 
@@ -178,11 +180,10 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 4px;
   padding: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--theme-panel-border);
+  border-radius: var(--theme-radius);
+  background: var(--theme-panel-surface);
+  box-shadow: var(--theme-shadow-l4);
 }
 
 .preview-tool {
@@ -193,16 +194,16 @@ onBeforeUnmount(() => {
   height: 32px;
   padding: 0;
   border: none;
-  border-radius: 50%;
+  border-radius: var(--theme-radius);
   background: transparent;
-  color: rgba(255, 255, 255, 0.86);
+  color: var(--theme-text-muted);
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
 }
 
 .preview-tool:hover {
-  background: rgba(255, 255, 255, 0.18);
-  color: #fff;
+  background: var(--theme-hover);
+  color: var(--theme-text);
 }
 
 .preview-tool.close:hover {
@@ -219,8 +220,8 @@ onBeforeUnmount(() => {
 .image-preview-mask img {
   max-width: 88vw;
   max-height: 84vh;
-  border-radius: 8px;
-  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  border-radius: var(--theme-radius);
+  box-shadow: var(--theme-shadow-l4);
   cursor: grab;
   user-select: none;
   transform-origin: center center;
@@ -237,9 +238,10 @@ onBeforeUnmount(() => {
   bottom: 22px;
   left: 50%;
   padding: 5px 12px;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.35);
-  color: rgba(255, 255, 255, 0.55);
+  border: 1px solid var(--theme-panel-border);
+  border-radius: var(--theme-radius);
+  background: var(--theme-panel-surface);
+  color: var(--theme-text-muted);
   font-size: 12px;
   letter-spacing: 0.02em;
   white-space: nowrap;
