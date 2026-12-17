@@ -87,6 +87,7 @@ export interface FriendRequest {
 const conversations = ref<ChatConversation[]>([]);
 const messagesByConversation = ref<Record<number, ChatMessage[]>>({});
 const messagesHasMore = ref<Record<number, boolean>>({});
+const messageDrafts = ref<Record<number, string>>({});
 const quotedMessage = ref<ChatMessage | null>(null);
 
 const contacts = ref<ChatUser[]>([]);
@@ -424,6 +425,16 @@ const sendImage = async (imageBase64: string) => {
   } catch (error: any) {
     setChatError(error.message || '发送图片失败');
     return false;
+  }
+};
+
+const getMessageDraft = (conversationId: number) => messageDrafts.value[conversationId] || '';
+
+const setMessageDraft = (conversationId: number, value: string) => {
+  if (value) {
+    messageDrafts.value[conversationId] = value;
+  } else {
+    delete messageDrafts.value[conversationId];
   }
 };
 
@@ -838,6 +849,8 @@ export function useChatStore() {
     openChatWith,
     sendMessage,
     sendImage,
+    getMessageDraft,
+    setMessageDraft,
     quotedMessage,
     quoteMessage,
     clearQuoteMessage,
@@ -860,6 +873,8 @@ export function useChatStore() {
     deleteConversation,
     clearChatHistory,
     currentUserId,
+    selectedFriendId,
+    selectedGroupId,
     selectedFriend,
     selectedGroup,
     selectFriendContact,
