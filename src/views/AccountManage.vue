@@ -33,6 +33,19 @@
               </template>
 
               <template #search-bottom>
+                <div class="filter-container">
+                  <span class="filter-label">状态筛选：</span>
+                  <div class="filter-buttons">
+                    <button
+                      v-for="filter in statusFilters"
+                      :key="filter.value"
+                      :class="['filter-btn', { active: selectedStatus === filter.value }]"
+                      @click="selectedStatus = filter.value"
+                    >
+                      {{ filter.label }}
+                    </button>
+                  </div>
+                </div>
                 <div v-if="applyHintMessage" class="apply-hint">
                   <span class="hint-text">{{ applyHintMessage.text }}</span>
                   <span class="hint-cancel" @click="handleCancelApplication">取消申请</span>
@@ -54,6 +67,10 @@
             </div>
           </template>
 
+          <template #cell-email="{ row }">
+            <div class="account-item cell-ellipsis" :title="row.email">{{ row.email || '-' }}</div>
+          </template>
+
           <template #cell-role="{ row }">
             <div class="account-item">
               <span :class="['role-badge', row.role]">{{ row.role === 'developer' ? '开发者' : (row.role === 'admin' ? '管理员' : '普通用户') }}</span>
@@ -61,8 +78,16 @@
           </template>
 
           <template #cell-status="{ row }">
-            <div class="account-item">
-              <span :class="['status-dot', row.status]"></span>
+            <div class="account-item status-cell">
+              <span :class="['account-status', isDarkTheme ? 'is-dark' : 'is-light', row.status === 'enabled' ? 'normal' : 'banned']">
+                {{ row.status === 'enabled' ? '正常' : '封禁' }}
+              </span>
+            </div>
+          </template>
+
+          <template #cell-online="{ row }">
+            <div class="account-item status-cell">
+              <span :class="['status-dot', row.online ? 'online' : 'offline']"></span>
             </div>
           </template>
 
@@ -170,7 +195,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, watch, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useTheme } from '@/composables/useTheme';
 import { useUserStore } from '@/composables/useUserStore';
@@ -183,6 +208,7 @@ import Loader from '@/components/Loader.vue';
 import { applyPermission, queryApplications, cancelApplication } from '@/api/permission';
 
 const { themeColors } = useTheme();
+const isDarkTheme = computed(() => themeColors.value.scheme === 'dark');
 const { permissions, currentRole, currentUserId, refreshPermissions } = useUserStore();
 const router = useRouter();
 const toast = ref<InstanceType<typeof Toast> | null>(null);
@@ -194,6 +220,7 @@ interface User {
   email: string;
   role: string;
   status: string;
+  online?: boolean;
   created_at: string;
   avatar_url?: string;
 }
@@ -219,6 +246,15 @@ const currentPage = ref(1);
 const loading = ref(true);
 const error = ref('');
 const PAGE_SIZE = 12;
+const selectedStatus = ref('all');
+
+const statusFilters = [
+  { label: '全部', value: 'all' },
+  { label: '正常', value: 'enabled' },
+  { label: '封禁', value: 'disabled' },
+  { label: '在线', value: 'online' },
+  { label: '离线', value: 'offline' }
+];
 
 const applications = ref<Application[]>([]);
 
@@ -275,14 +311,15 @@ const applyButtonText = computed(() => {
 
 const columns = computed(() => [
   { key: 'id', label: 'ID', width: '0.5fr', class: 'id' },
-  { key: 'avatar_url', label: '头像', width: '0.5fr', class: 'avatar-cell' },
+  { key: 'avatar_url', label: '头像', width: '0.45fr', class: 'avatar-cell' },
   { key: 'username', label: '用户名', width: '1fr' },
   { key: 'account', label: '绿洲・Handle', width: '1.3fr' },
   { key: 'email', label: '邮箱', width: '1.5fr' },
   { key: 'role', label: '角色', width: '1fr' },
-  { key: 'status', label: '状态', width: '1fr', class: 'status-center' },
+  { key: 'status', label: '账户状态', width: '1fr', class: 'status-center', headerClass: 'status-header' },
+  { key: 'online', label: '在线状态', width: '0.9fr', class: 'status-center', headerClass: 'status-header' },
   { key: 'created_at', label: '创建时间', width: '1.5fr' },
-  { key: 'actions', label: '操作', width: '2fr', class: 'actions' }
+  { key: 'actions', label: '操作', width: '1.5fr', class: 'actions' }
 ]);
 
 const confirmDialog = ref<ConfirmDialogConfig>({
@@ -364,13 +401,20 @@ const fetchAccounts = async (page = 1) => {
   }
 
   try {
+    const payload: Record<string, string | number> = { type: 'query', page, page_size: PAGE_SIZE };
+    if (selectedStatus.value === 'enabled' || selectedStatus.value === 'disabled') {
+      payload.status = selectedStatus.value;
+    } else if (selectedStatus.value === 'online' || selectedStatus.value === 'offline') {
+      payload.online = selectedStatus.value;
+    }
+
     const response = await fetch('/api/auth/accounts', {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${token}`,
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({ type: 'query', page, page_size: PAGE_SIZE })
+      body: JSON.stringify(payload)
     });
 
     if (response.ok) {
@@ -392,6 +436,11 @@ const handlePageChange = (page: number) => {
   currentPage.value = page;
   fetchAccounts(page);
 };
+
+watch(selectedStatus, () => {
+  currentPage.value = 1;
+  fetchAccounts(1);
+});
 
 const canShowStatusBtn = (user: User) => {
   if (currentRole.value === 'developer') {
@@ -581,7 +630,15 @@ onMounted(() => {
   padding: 20px 40px 40px;
 }
 
-.loading, .error {
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  color: v-bind('themeColors.secondary');
+}
+
+.error {
   text-align: center;
   padding: 40px;
   color: v-bind('themeColors.secondary');
@@ -595,7 +652,11 @@ onMounted(() => {
 }
 
 .apply-btn {
-  padding: 8px 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 20px;
   background: var(--theme-surface);
   color: v-bind('themeColors.primaryText');
   border: 1px solid v-bind('themeColors.primary');
@@ -692,11 +753,63 @@ onMounted(() => {
   justify-content: flex-start;
 }
 
+.account-item.status-cell {
+  display: flex;
+  align-items: center;
+}
+
+.account-item.cell-ellipsis {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .role-badge, .status-badge {
   padding: 4px 12px;
   border-radius: 0;
   font-size: 12px;
   font-weight: 600;
+}
+
+.account-status {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.account-status.is-light.normal {
+  color: #27ae60;
+  background: #e6f7ef;
+}
+
+.account-status.is-light.banned {
+  color: #e74c3c;
+  background: #fdeeee;
+}
+
+.account-status.is-dark.normal {
+  color: #5fcd98;
+  background: rgba(95, 205, 152, 0.16);
+}
+
+.account-status.is-dark.banned {
+  color: #ff7b72;
+  background: rgba(231, 76, 60, 0.18);
+}
+
+:deep(.header-item.status-header) {
+  text-align: center;
+}
+
+:deep(.table-item.status-center) {
+  justify-content: center;
 }
 
 .status-dot {
@@ -706,14 +819,17 @@ onMounted(() => {
   border-radius: 50%;
 }
 
-.status-dot.enabled {
+.status-dot.online {
   background: linear-gradient(135deg, #00ff88 0%, #00cc66 30%, #00aa55 60%, #00ff88 100%);
   animation: green-pulse 1.5s ease-in-out infinite;
 }
 
-.status-dot.disabled {
-  background: linear-gradient(135deg, #ff3366 0%, #ff0055 30%, #cc0044 60%, #ff3366 100%);
-  animation: red-pulse 1.5s ease-in-out infinite;
+.status-dot.offline {
+  background: linear-gradient(135deg, #c8ccd1 0%, #9aa1a9 35%, #767d86 65%, #c8ccd1 100%);
+}
+
+:deep(.data-table .table-item.status-center .status-dot) {
+  margin: 0;
 }
 
 @keyframes green-pulse {
@@ -725,13 +841,47 @@ onMounted(() => {
   }
 }
 
-@keyframes red-pulse {
-  0%, 100% {
-    box-shadow: 0 0 15px rgba(255, 51, 102, 0.7), 0 0 30px rgba(255, 0, 85, 0.5), 0 0 45px rgba(204, 0, 68, 0.3);
-  }
-  50% {
-    box-shadow: 0 0 30px rgba(255, 51, 102, 0.9), 0 0 60px rgba(255, 0, 85, 0.7), 0 0 90px rgba(204, 0, 68, 0.5);
-  }
+.filter-container {
+  display: flex;
+  align-items: center;
+  margin-bottom: 0;
+  flex-wrap: wrap;
+  row-gap: 10px;
+}
+
+.filter-label {
+  color: v-bind('themeColors.primaryText');
+  font-size: 14px;
+  font-weight: 600;
+  margin-right: 12px;
+  font-family: 'Rajdhani', sans-serif;
+}
+
+.filter-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.filter-btn {
+  padding: 6px 12px;
+  background: var(--theme-surface-muted);
+  border: 1px solid v-bind('themeColors.primary');
+  color: v-bind('themeColors.secondary');
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-family: 'Rajdhani', sans-serif;
+}
+
+.filter-btn:hover {
+  background: var(--theme-hover);
+}
+
+.filter-btn.active {
+  background: v-bind('themeColors.primary');
+  color: var(--theme-button-text);
 }
 
 .action-btn {

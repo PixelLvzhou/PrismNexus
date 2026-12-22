@@ -29,11 +29,12 @@
       <slot name="search-bottom"></slot>
     </div>
 
-    <div class="table-header" :style="{ backgroundColor: headerBgColor, gridTemplateColumns: gridTemplateColumns }">
+    <div class="table-header" :style="{ backgroundColor: headerBgColor, '--table-columns': gridTemplateColumns }">
       <div 
         v-for="(col, index) in columns" 
         :key="index"
         class="header-item"
+        :class="col.headerClass"
       >{{ col.label }}</div>
     </div>
 
@@ -41,7 +42,7 @@
       v-for="(row, rowIndex) in paginatedData" 
       :key="rowIndex" 
       class="table-row"
-      :style="{ gridTemplateColumns: gridTemplateColumns }"
+      :style="{ '--table-columns': gridTemplateColumns }"
       @click="handleRowClick(row)"
     >
       <div 
@@ -110,6 +111,7 @@ interface Column {
   label: string;
   width?: string;
   class?: string;
+  headerClass?: string;
   render?: (props: { row: any; column: Column }) => JSX.Element | null;
 }
 
@@ -159,7 +161,7 @@ const headerBgColor = computed(() => {
 });
 
 const gridTemplateColumns = computed(() => {
-  return props.columns.map(col => col.width || '1fr').join(' ');
+  return props.columns.map(col => `minmax(0, ${col.width || '1fr'})`).join(' ');
 });
 
 const hexToRgba = (hex: string, alpha: number): string => {
@@ -268,6 +270,7 @@ defineExpose({
   border-radius: 0;
   padding: 8px 16px;
   width: 300px;
+  height: 36px;
   transition: all 0.3s ease;
 }
 
@@ -337,6 +340,7 @@ defineExpose({
   color: v-bind('themeColors.primaryText');
   text-align: left;
   position: relative;
+  grid-template-columns: var(--table-columns);
 }
 
 .table-header::after {
@@ -352,6 +356,9 @@ defineExpose({
 
 .header-item {
   font-family: 'Rajdhani', sans-serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .table-row {
@@ -360,6 +367,7 @@ defineExpose({
   position: relative;
   align-items: center;
   transition: background-color 0.3s ease;
+  grid-template-columns: var(--table-columns);
 }
 
 .table-row::after {
@@ -394,6 +402,7 @@ defineExpose({
   transition: color 0.3s ease;
   display: flex;
   align-items: center;
+  min-width: 0;
 }
 
 .table-item.status-center :deep(.status-dot) {

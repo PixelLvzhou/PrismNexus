@@ -664,7 +664,15 @@ onBeforeUnmount(() => {
   padding: 20px 40px 40px;
 }
 
-.loading, .error {
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  color: v-bind('themeColors.secondary');
+}
+
+.error {
   text-align: center;
   padding: 40px;
   color: v-bind('themeColors.secondary');

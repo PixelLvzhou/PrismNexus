@@ -1010,7 +1010,15 @@ const handleMoveDown = async (row: NavigationMenu) => {
   height: auto;
 }
 
-.loading, .error {
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  color: v-bind('themeColors.secondary');
+}
+
+.error {
   text-align: center;
   padding: 40px;
   color: v-bind('themeColors.secondary');
@@ -1105,8 +1113,12 @@ const handleMoveDown = async (row: NavigationMenu) => {
 }
 
 .apply-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
   margin-left: 0;
-  padding: 8px 20px;
+  padding: 0 20px;
   background: var(--theme-surface);
   color: v-bind('themeColors.primaryText');
   border: 1px solid v-bind('themeColors.primary');

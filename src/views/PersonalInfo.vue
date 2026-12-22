@@ -597,7 +597,15 @@ onMounted(() => {
   min-height: calc(100vh - 120px);
 }
 
-.loading, .error {
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  color: v-bind('themeColors.secondary');
+}
+
+.error {
   text-align: left;
   padding: 20px;
   color: v-bind('themeColors.secondary');
