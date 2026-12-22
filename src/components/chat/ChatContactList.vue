@@ -803,7 +803,11 @@ const getStatusText = (request: FriendRequest) => {
 }
 
 .list-empty {
-  padding: 40px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 260px;
+  padding: 0 16px;
   color: var(--theme-text-muted);
   font-size: 14px;
   text-align: center;

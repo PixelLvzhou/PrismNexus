@@ -451,6 +451,10 @@ const confirm = async () => {
 }
 
 .pane-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 160px;
   padding: 20px 16px;
   color: var(--theme-text-muted);
   font-size: 12px;

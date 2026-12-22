@@ -560,13 +560,21 @@ const submit = async () => {
 }
 
 .pane-empty {
-  padding: 30px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  padding: 20px 0;
   color: var(--theme-text-muted);
   font-size: 12px;
   text-align: center;
 }
 
 .section-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 140px;
   padding: 20px 16px;
   color: var(--theme-text-muted);
   font-size: 12px;

@@ -25,9 +25,9 @@
     <span v-else class="avatar-space"></span>
 
     <div class="message-content">
-      <!-- 发送人名字 · 柔和强调色 -->
+      <!-- 发送人名字 · 柔和强调色（好友已备注时显示备注名） -->
       <span v-if="showSenderName" class="sender-name" :style="{ color: senderTone }">
-        {{ sender.username }}
+        {{ displayName }}
       </span>
 
       <!-- 图片消息（插槽预留） -->
@@ -89,7 +89,7 @@ import ImagePreview from './ImagePreview.vue';
 import ChatContextMenu, { type ContextMenuItem } from './ChatContextMenu.vue';
 import { useChatStore, type ChatMessage, type ChatUser } from '@/composables/useChatStore';
 import { formatMessageTime } from '@/utils/chatTime';
-import { toneFor } from '@/composables/useNameTone';
+import { vividToneFor } from '@/composables/useNameTone';
 
 const RECALL_WINDOW = 2 * 60 * 1000;
 
@@ -114,7 +114,10 @@ const emit = defineEmits<{
 const { quoteMessage, recallMessage } = useChatStore();
 
 // 发送人名字柔和强调色（稳定 hash 分配）
-const senderTone = computed(() => (props.isOwn ? 'var(--theme-primary-text)' : toneFor(props.sender.username)));
+const senderTone = computed(() => (props.isOwn ? 'var(--theme-primary-text)' : vividToneFor(props.sender.username)));
+
+// 群聊内展示的名称：好友且已备注时用备注名，否则用原本名称
+const displayName = computed(() => props.sender.remark || props.sender.username);
 
 const showPreview = ref(false);
 const menuVisible = ref(false);
@@ -127,7 +130,7 @@ const openPreview = () => {
 };
 
 const recalledText = computed(() =>
-  props.isOwn ? '你撤回了一条消息' : `${props.sender.username} 撤回了一条消息`
+  props.isOwn ? '你撤回了一条消息' : `${displayName.value} 撤回了一条消息`
 );
 
 const quoteSummary = computed(() => {
@@ -213,7 +216,7 @@ const handleMenuSelect = async (key: string) => {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  margin-bottom: 14px;
+  margin-bottom: 18px;
 }
 .message-row.own {
   flex-direction: row-reverse;
@@ -232,7 +235,7 @@ const handleMenuSelect = async (key: string) => {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 4px;
+  gap: 6px;
   max-width: 62%;
   min-width: 0;
 }
@@ -243,20 +246,25 @@ const handleMenuSelect = async (key: string) => {
 /* ============ 文字气泡 ============ */
 .message-bubble {
   position: relative;
-  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 8px 14px;
   color: var(--theme-text);
   background: var(--theme-bubble);
+  border: none;
   border-radius: var(--theme-radius);
   font-size: 14px;
   font-weight: var(--theme-font-body);
   line-height: 1.6;
-  box-shadow: var(--theme-shadow-l2);
+  box-shadow: var(--theme-bubble-shadow);
   transition: transform var(--theme-transition-fast) ease,
               box-shadow var(--theme-transition-fast) ease;
 }
 
 .message-bubble:hover {
-  box-shadow: var(--theme-shadow-l3);
+  box-shadow: var(--theme-bubble-shadow-hover);
 }
 
 /* 对方气泡：纯色表层（默认） */
@@ -277,9 +285,10 @@ const handleMenuSelect = async (key: string) => {
 /* ============ 图片气泡 ============ */
 .image-bubble {
   overflow: hidden;
+  border: none;
   border-radius: var(--theme-radius);
   background: var(--theme-bubble);
-  box-shadow: var(--theme-shadow-l2);
+  box-shadow: var(--theme-bubble-shadow);
 }
 .image-bubble img {
   display: block;
@@ -292,16 +301,18 @@ const handleMenuSelect = async (key: string) => {
 
 /* ============ 媒体（视频/文件）占位 ============ */
 .media-bubble {
+  border: none;
   border-radius: var(--theme-radius);
-  box-shadow: var(--theme-shadow-l2);
+  box-shadow: var(--theme-bubble-shadow);
   overflow: hidden;
 }
 
-/* ============ 发送人名字（柔和强调色） ============ */
+/* ============ 发送人名字（高饱和强调色，强化视觉层级） ============ */
 .sender-name {
-  font-size: 12px;
-  font-weight: var(--theme-font-heading);
-  line-height: 1.2;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  line-height: 1.3;
 }
 
 /* ============ 时间 + 已读状态 ============ */

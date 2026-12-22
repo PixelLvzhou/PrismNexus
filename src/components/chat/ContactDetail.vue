@@ -48,9 +48,9 @@
         <span class="field-label">个性签名</span>
         <span class="field-value">{{ friend.bio || '暂无' }}</span>
       </div>
-      <div class="detail-field">
+      <div v-if="friendSince" class="detail-field">
         <span class="field-label">添加时间</span>
-        <span class="field-value">{{ friendSince || '未知' }}</span>
+        <span class="field-value">{{ friendSince }}</span>
       </div>
 
       <div class="detail-actions">
@@ -237,10 +237,10 @@ const saveRemark = async () => {
   min-height: 0;
   overflow-y: auto;
   padding: 48px;
-  background: transparent;
+  background: var(--theme-panel-surface);
   border: 1px solid var(--theme-panel-border);
   border-radius: var(--theme-radius);
-  box-shadow: var(--theme-panel-inset-shadow);
+  box-shadow: var(--theme-panel-shadow);
 }
 
 .detail-card {
@@ -439,6 +439,10 @@ const saveRemark = async () => {
 }
 
 .members-tip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 120px;
   margin: 4px 0 0;
   color: var(--theme-text-muted);
   font-size: 15px;

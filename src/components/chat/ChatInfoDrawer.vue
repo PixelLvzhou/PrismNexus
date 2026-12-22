@@ -94,7 +94,7 @@
             <div v-if="loading" class="drawer-empty"><Loader /></div>
             <template v-else-if="members.length > 0">
               <ul class="member-list">
-                <li v-for="member in visibleMembers" :key="member.id" class="member-row">
+                <li v-for="member in filteredMembers" :key="member.id" class="member-row">
                   <button
                     class="member-avatar-button"
                     :aria-label="`查看${member.username}的资料`"
@@ -113,17 +113,6 @@
               <div v-if="keyword.trim() && filteredMembers.length === 0" class="drawer-empty">
                 没有找到相关成员
               </div>
-
-              <button
-                v-if="!keyword.trim() && members.length > COLLAPSED_COUNT"
-                class="expand-btn"
-                @click="toggleMemberExpand"
-              >
-                {{ memberExpanded ? '收起' : '查看更多' }}
-                <svg :class="{ open: memberExpanded }" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6z" />
-                </svg>
-              </button>
             </template>
             <div v-else class="drawer-empty">暂无群成员</div>
           </div>
@@ -175,7 +164,7 @@
               <span class="info-label">个性签名</span>
               <span class="info-value">{{ peerDetails.bio || '暂无' }}</span>
             </div>
-            <div class="info-row">
+            <div v-if="isFriend" class="info-row">
               <span class="info-label">添加时间</span>
               <span class="info-value">{{ peerFriendSince }}</span>
             </div>
@@ -263,8 +252,6 @@ import { useChatStore, type ChatConversation, type ChatUser } from '@/composable
 import { toneFor } from '@/composables/useNameTone';
 import Loader from '@/components/Loader.vue';
 
-const COLLAPSED_COUNT = 15;
-
 const props = defineProps<{
   /** 面板当前是否展开 */
   expanded: boolean;
@@ -291,7 +278,6 @@ const {
 
 const members = ref<ChatGroupMember[]>([]);
 const loading = ref(false);
-const memberExpanded = ref(false);   // 成员列表展开状态（注意：与面板 expanded 不同，这里变量名调整）
 const keyword = ref('');
 const memberDialogVisible = ref(false);
 const memberDialogMode = ref<'invite' | 'remove'>('invite');
@@ -368,11 +354,6 @@ const filteredMembers = computed(() => {
   const query = keyword.value.trim().toLowerCase();
   if (!query) return sortedMembers.value;
   return sortedMembers.value.filter(member => member.username.toLowerCase().includes(query));
-});
-
-const visibleMembers = computed(() => {
-  if (keyword.value.trim()) return filteredMembers.value;
-  return memberExpanded.value ? sortedMembers.value : sortedMembers.value.slice(0, COLLAPSED_COUNT);
 });
 
 const toChatUser = (member: ChatGroupMember): ChatUser => {
@@ -538,10 +519,7 @@ const handleConfirm = async (checked: boolean) => {
   confirmBusy.value = true;
 
   if (confirmAction.value === 'clear') {
-    const success = await clearChatHistory(current.id);
-    if (success) {
-      memberExpanded.value = false;
-    }
+    await clearChatHistory(current.id);
   } else if (confirmAction.value === 'remove') {
     if (current.peer) {
       await removeFriend(current.peer.id);
@@ -560,11 +538,6 @@ const handleConfirm = async (checked: boolean) => {
   confirmAction.value = null;
 };
 
-// 成员展开/收起按钮点击处理（避免与 expanded prop 同名冲突）
-const toggleMemberExpand = () => {
-  memberExpanded.value = !memberExpanded.value;
-};
-
 watch(
   () => [props.expanded, props.conversation?.id] as const,
   async ([expanded]) => {
@@ -573,7 +546,6 @@ watch(
       confirmAction.value = null;
       return;
     }
-    memberExpanded.value = false;
     keyword.value = '';
     memberDialogVisible.value = false;
     addFriendVisible.value = false;
@@ -591,7 +563,7 @@ watch(
 </script>
 
 <style scoped>
-/* ============ 内层详情面板（内凹卡片 · 无分割线）============ */
+/* ============ 内层详情面板（与主聊天区同处一张卡片 · 无分割线）============ */
 .chat-drawer {
   display: flex;
   flex-direction: column;
@@ -599,10 +571,8 @@ watch(
   width: 100%;
   min-width: 0;
   overflow: hidden;
+  /* 卡片边框与内凹阴影由外层 .chat-main-panel 统一承载 */
   background: transparent;
-  border: 1px solid var(--theme-panel-border);
-  border-radius: var(--theme-radius);
-  box-shadow: var(--theme-panel-inset-shadow);
 }
 
 /* ============ 面板滚动区 ============ */
@@ -793,11 +763,18 @@ watch(
   font-size: 12px;
 }
 
-/* ============ 群成员区 ============ */
+/* ============ 群成员区：最多展示 6 行，超出滚动且隐藏滚动条 ============ */
 .member-list {
   margin: 0;
   padding: 0;
   list-style: none;
+  max-height: 252px;   /* 6 × 42px 行高 */
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.member-list::-webkit-scrollbar {
+  display: none;
 }
 
 .member-row {
@@ -860,41 +837,11 @@ watch(
   white-space: nowrap;
 }
 
-.expand-btn {
+.drawer-empty {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  width: 100%;
-  margin-top: 10px;
-  padding: 6px 0;
-  border: none;
-  background: transparent;
-  color: var(--theme-text-muted);
-  font-family: inherit;
-  font-size: 13px;
-  cursor: pointer;
-  border-radius: var(--theme-radius);
-}
-
-.expand-btn:hover {
-  background: var(--theme-hover);
-  color: var(--theme-primary-text);
-}
-
-.expand-btn svg {
-  width: 14px;
-  height: 14px;
-  fill: currentColor;
-  transform: rotate(90deg);
-  transition: transform 0.2s ease;
-}
-
-.expand-btn svg.open {
-  transform: rotate(-90deg);
-}
-
-.drawer-empty {
+  min-height: 96px;
   padding: 16px 0;
   color: var(--theme-text-muted);
   font-size: 13px;

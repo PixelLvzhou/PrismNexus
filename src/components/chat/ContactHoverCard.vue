@@ -36,7 +36,7 @@
             <span class="info-label">个性签名</span>
             <p class="info-value">{{ user.bio || '暂无' }}</p>
           </div>
-          <div v-if="!isSelf" class="card-info">
+          <div v-if="!isSelf && hasFriendSince" class="card-info">
             <span class="info-label">添加时间</span>
             <p class="info-value">{{ friendSince }}</p>
           </div>
@@ -77,9 +77,12 @@ let activePointerId: number | null = null;
 let dragOffset = { x: 0, y: 0 };
 
 const isSelf = computed(() => props.user?.id === props.currentUserId);
-const displayName = computed(() => props.user?.remark || props.user?.username || '未知用户');
+// 名片固定展示原本名称，备注只在「备注」一栏中体现
+const displayName = computed(() => props.user?.username || '未知用户');
 const account = computed(() => props.user?.account || String(props.user?.id || '未知'));
-const friendSince = computed(() => props.user?.friendSince?.slice(0, 10) || '未知');
+const friendSince = computed(() => props.user?.friendSince?.slice(0, 10) || '');
+// 非好友关系不展示添加时间
+const hasFriendSince = computed(() => Boolean(props.user?.friendSince));
 const cardStyle = computed(() => ({
   left: `${position.value.x}px`,
   top: `${position.value.y}px`,
@@ -192,7 +195,7 @@ onUnmounted(() => {
   border: 1px solid var(--card-border);
   border-radius: var(--theme-radius);
   background: #ffffff;
-  box-shadow: var(--theme-panel-inset-shadow), var(--theme-shadow-l4);
+  box-shadow: var(--theme-panel-shadow);
   color: var(--card-text);
   cursor: grab;
   touch-action: none;
@@ -257,6 +260,11 @@ onUnmounted(() => {
 .info-section {
   padding: 14px 0;
   border-bottom: 1px solid var(--card-border);
+}
+
+/* 最后一个分类不显示底部分割线 */
+.info-section:last-of-type {
+  border-bottom: none;
 }
 
 .info-section h3 {

@@ -1,11 +1,12 @@
 <template>
   <!--
-    聊天室主容器 · 四栏弹性布局
+    聊天室主容器 · 四栏弹性布局（左右各成一张卡片）
     栏位顺序（从左到右）：
     1. 主导航侧边栏  ChatRail        —— 固定宽度 · 常驻
     2. 会话列表栏    ChatListPanel   —— 固定宽度 · 常驻（通讯录模式下为 ChatContactList）
     3. 主聊天消息区  ChatWindow      —— flex: 1 自适应宽度
     4. 右侧对象详情  ChatInfoDrawer  —— 固定宽度 · 默认常驻 · 可折叠
+    ③④ 同处一张卡片，内部以阴影分隔（与 ①② 的分隔样式一致）
   -->
   <div class="chat-page">
     <!-- ① + ② 左侧统一卡片：导航栏与会话/通讯录列表保持原有双栏结构 -->
@@ -22,23 +23,21 @@
       <ChatContactList v-else />
     </div>
 
-    <!-- ③ 主聊天消息区（flex 自适应） -->
-    <ChatWindow
-      v-if="mode === 'messages'"
-      :current-user="currentUser"
-      :detail-panel-expanded="detailPanelExpanded"
-      @toggle-detail-panel="toggleDetailPanel"
-    />
+    <!-- ③ + ④ 统一卡片：主聊天消息区（flex 自适应）与右侧对象详情面板（固定宽度 · 可折叠） -->
+    <div v-if="mode === 'messages'" class="chat-main-panel">
+      <ChatWindow
+        :current-user="currentUser"
+        :detail-panel-expanded="detailPanelExpanded"
+        @toggle-detail-panel="toggleDetailPanel"
+      />
+      <ChatInfoDrawer
+        :expanded="detailPanelExpanded"
+        :conversation="activeConversation"
+        :current-user-id="currentUser.id"
+        @collapse="collapseDetailPanel"
+      />
+    </div>
     <ContactDetail v-else />
-
-    <!-- ④ 右侧对象详情面板（固定宽度 · 可折叠） -->
-    <ChatInfoDrawer
-      v-if="mode === 'messages'"
-      :expanded="detailPanelExpanded"
-      :conversation="activeConversation"
-      :current-user-id="currentUser.id"
-      @collapse="collapseDetailPanel"
-    />
 
     <ChatContextMenu
       :visible="inputMenuVisible"
@@ -228,8 +227,9 @@ onUnmounted(() => {
   --list-width: 320px;
   --detail-width: 300px;
   --panel-gap: 10px;
-  /* 整页四边统一留白（Home 已取消聊天页的通用左右内边距） */
-  --page-gap: 20px;
+  /* 整页留白：左右与顶部导航、右侧头像位保持一致，上下保持原间距 */
+  --page-gap-y: 20px;
+  --page-gap-x: 40px;
   /* 聊天页内所有圆角统一为 4px（teleport 到 body 的弹框在自身根节点重复声明） */
   --theme-radius: 4px;
   /* 头部行高跟随栏宽（正方形区域），保证 logo 四边留白完全相等 */
@@ -246,7 +246,7 @@ onUnmounted(() => {
   height: 100%;
   overflow: hidden;
   gap: var(--panel-gap);
-  padding: var(--page-gap);
+  padding: var(--page-gap-y) var(--page-gap-x);
   background: var(--theme-background);
 }
 
@@ -258,10 +258,23 @@ onUnmounted(() => {
   min-height: 0;
   height: 100%;
   overflow: hidden;
-  background: transparent;
+  background: var(--theme-panel-surface);
   border: 1px solid var(--theme-panel-border);
   border-radius: var(--theme-radius);
-  box-shadow: var(--theme-panel-inset-shadow);
+  box-shadow: var(--theme-panel-shadow);
+}
+
+/* 主聊天区与右侧详情同处一张卡片：外层统一承载卡片样式，内部以阴影分隔 */
+.chat-main-panel {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--theme-panel-surface);
+  border: 1px solid var(--theme-panel-border);
+  border-radius: var(--theme-radius);
+  box-shadow: var(--theme-panel-shadow);
 }
 
 .chat-page :deep(.chat-rail) {
@@ -276,11 +289,15 @@ onUnmounted(() => {
 }
 
 .chat-page :deep(.chat-window) {
+  position: relative;
+  z-index: 10;
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--panel-gap);
+  /* 与左侧导航栏/会话列表一致：用柔和投影替代分割线 */
+  box-shadow: 10px 0 18px -14px rgba(0, 0, 0, 0.45);
 }
 
 .chat-page :deep(.chat-drawer-outer) {
@@ -315,6 +332,8 @@ onUnmounted(() => {
     --rail-width: 76px;
     --list-width: 250px;
     --detail-width: 220px;
+    /* 与导航栏同步收窄左右留白 */
+    --page-gap-x: 20px;
   }
 }
 
@@ -324,7 +343,7 @@ onUnmounted(() => {
     --list-width: 220px;
     --detail-width: 200px;
     --panel-gap: 8px;
-    --page-gap: 16px;
+    --page-gap-y: 16px;
     --rail-nav-top-gap: 26px;
   }
 
@@ -348,7 +367,7 @@ onUnmounted(() => {
     --rail-width: 64px;
     --list-width: 180px;
     --detail-width: 170px;
-    --page-gap: 12px;
+    --page-gap-y: 12px;
   }
 
   .chat-sidebar {
@@ -377,6 +396,12 @@ onUnmounted(() => {
 
   .chat-page :deep(.detail-panel) {
     padding: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .chat-page {
+    --page-gap-x: 15px;
   }
 }
 </style>

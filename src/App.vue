@@ -40,15 +40,18 @@ const VAR_MAP: Record<Exclude<keyof ThemeColors, 'scheme'>, string> = {
   particleBase: '--theme-particle',
   buttonText: '--theme-button-text',
   bubble: '--theme-bubble',
-  // —— 内凹卡片（聊天室模块区块）——
+  // —— 柔和凸起卡片（聊天室模块区块）——
   panelSurface: '--theme-panel-surface',
   panelBorder: '--theme-panel-border',
-  panelInsetShadow: '--theme-panel-inset-shadow',
+  panelShadow: '--theme-panel-shadow',
   // —— 阴影分级 Level1~Level4 ——
   shadowL1: '--theme-shadow-l1',
   shadowL2: '--theme-shadow-l2',
   shadowL3: '--theme-shadow-l3',
   shadowL4: '--theme-shadow-l4',
+  // —— 消息气泡专用阴影 ——
+  bubbleShadow: '--theme-bubble-shadow',
+  bubbleShadowHover: '--theme-bubble-shadow-hover',
   // —— 渐变 token ——
   gradientPrimary: '--theme-gradient-primary',
   gradientPrimaryHover: '--theme-gradient-primary-hover',

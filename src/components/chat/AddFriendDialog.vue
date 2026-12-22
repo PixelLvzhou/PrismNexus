@@ -446,7 +446,11 @@ const sendRequest = async (user: ChatUser) => {
 }
 
 .dialog-empty {
-  padding: 40px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  padding: 20px;
   color: var(--theme-text-muted);
   font-size: 13px;
   text-align: center;

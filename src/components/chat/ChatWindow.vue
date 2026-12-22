@@ -211,9 +211,12 @@ const displayMessages = computed<Array<DividerItem | MessageItem>>(() => {
 
   const quoteLookup = new Map<number, QuoteInfo>();
   activeMessages.value.forEach((item) => {
+    // 引用块内的发送者名称同样遵循备注优先规则
+    const senderContact = contacts.value.find(contact => contact.id === item.senderId);
     const name = item.senderId === props.currentUser.id
       ? '我'
-      : (item.senderName
+      : (senderContact?.remark
+        || item.senderName
         || (current.type === 'group' ? '群成员' : (current.peer?.username || '对方')));
     quoteLookup.set(item.id, {
       senderName: name,
@@ -365,7 +368,7 @@ const handleTypingChange = (typing: boolean) => {
   overflow: hidden;
 }
 
-/* ============ 消息模块卡片（内凹 · 无分割线）============ */
+/* ============ 消息模块（内凹卡片 · 无分割线）============ */
 .chat-main {
   --composer-inset: 10px;
 
@@ -375,10 +378,8 @@ const handleTypingChange = (typing: boolean) => {
   flex-direction: column;
   min-height: 0;
   overflow: hidden;
+  /* 卡片边框与内凹阴影由外层 .chat-main-panel 统一承载 */
   background: transparent;
-  border: 1px solid var(--theme-panel-border);
-  border-radius: var(--theme-radius);
-  box-shadow: var(--theme-panel-inset-shadow);
 }
 
 /* 悬浮输入卡片：与消息卡片左、右、下三边等距 */
@@ -530,7 +531,13 @@ const handleTypingChange = (typing: boolean) => {
   text-align: center;
 }
 
-.message-loading,
+.message-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
 .message-empty {
   padding: 30px 0;
   color: var(--theme-text-muted);
@@ -547,9 +554,6 @@ const handleTypingChange = (typing: boolean) => {
   gap: 12px;
   color: var(--theme-text-muted);
   background: transparent;
-  border: 1px solid var(--theme-panel-border);
-  border-radius: var(--theme-radius);
-  box-shadow: var(--theme-panel-inset-shadow);
 }
 
 .chat-empty svg {

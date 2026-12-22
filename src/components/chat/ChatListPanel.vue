@@ -15,12 +15,26 @@
 
     <div v-if="chatError" class="error-banner">{{ chatError }}</div>
 
-    <div class="conv-scroll">
+    <div ref="scrollRef" class="conv-scroll">
+      <span
+        v-show="indicator.visible"
+        class="conv-indicator"
+        :class="{ animated, visible: indicator.visible }"
+        :style="{
+          top: `${indicator.top}px`,
+          left: `${indicator.left}px`,
+          width: `${indicator.width}px`,
+          height: `${indicator.height}px`,
+        }"
+        aria-hidden="true"
+      ></span>
+
       <div v-if="conversationsLoading" class="list-empty"><Loader /></div>
 
       <button
         v-for="conversation in filteredConversations"
         :key="conversation.id"
+        :data-conv-id="conversation.id"
         class="conv-item"
         :class="{ active: activeConversationId === conversation.id }"
         @click="selectConversation(conversation.id)"
@@ -74,7 +88,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import {
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  reactive,
+  ref,
+  watch,
+} from 'vue';
 import ChatAvatar from './ChatAvatar.vue';
 import ChatGroupAvatar from './ChatGroupAvatar.vue';
 import ChatContextMenu, { type ContextMenuItem } from './ChatContextMenu.vue';
@@ -125,6 +146,58 @@ const lastPreview = (conversation: ChatConversation) => {
   }
   return conversation.lastMessage;
 };
+
+/* ============ 选中高亮滑动指示器 ============ */
+const scrollRef = ref<HTMLElement | null>(null);
+const indicator = reactive({ top: 0, left: 0, width: 0, height: 0, visible: false });
+const animated = ref(false);
+let resizeObserver: ResizeObserver | null = null;
+
+// 测量当前选中项的位置，指示器随列表变化/滚动重新贴合
+const syncIndicator = () => {
+  const id = activeConversationId.value;
+  const el = id === null || !scrollRef.value
+    ? null
+    : scrollRef.value.querySelector<HTMLElement>(`[data-conv-id="${id}"]`);
+  if (!el) {
+    indicator.visible = false;
+    return;
+  }
+  indicator.top = el.offsetTop;
+  indicator.left = el.offsetLeft;
+  indicator.width = el.offsetWidth;
+  indicator.height = el.offsetHeight;
+  indicator.visible = true;
+};
+
+watch(
+  () => [
+    activeConversationId.value,
+    conversationsLoading.value,
+    filteredConversations.value.map((conversation) => conversation.id).join(','),
+  ],
+  async () => {
+    await nextTick();
+    syncIndicator();
+  },
+  { immediate: true }
+);
+
+onMounted(() => {
+  syncIndicator();
+  // 首帧定位完成后再开启过渡，避免初始渲染时从 0 位滑入
+  requestAnimationFrame(() => {
+    syncIndicator();
+    animated.value = true;
+  });
+  resizeObserver = new ResizeObserver(() => syncIndicator());
+  if (scrollRef.value) resizeObserver.observe(scrollRef.value);
+});
+
+onBeforeUnmount(() => {
+  resizeObserver?.disconnect();
+  resizeObserver = null;
+});
 </script>
 
 <style scoped>
@@ -207,9 +280,34 @@ const lastPreview = (conversation: ChatConversation) => {
 }
 
 .conv-scroll {
+  position: relative;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+}
+
+/* 选中高亮块：平滑位移到新选中项 */
+.conv-indicator {
+  position: absolute;
+  z-index: 0;
+  border-radius: var(--theme-radius);
+  background: var(--theme-gradient-primary);
+  box-shadow: var(--theme-shadow-l1);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.conv-indicator.animated {
+  transition: top 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+              left 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+              width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+              height 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+              opacity 0.15s ease;
+}
+
+.conv-indicator.visible {
+  opacity: 1;
 }
 
 .conv-scroll::-webkit-scrollbar {
@@ -222,6 +320,7 @@ const lastPreview = (conversation: ChatConversation) => {
 
 .conv-item {
   position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -238,14 +337,14 @@ const lastPreview = (conversation: ChatConversation) => {
               box-shadow var(--theme-transition-fast) ease;
 }
 
-.conv-item:hover {
+.conv-item:hover:not(.active) {
   background: var(--theme-hover);
   box-shadow: var(--theme-shadow-l1);
 }
 
-/* 选中态：主题色实色渐变（无透明度） */
+/* 选中态：背景由滑动指示器承载，仅保留文字配色 */
 .conv-item.active {
-  background: var(--theme-gradient-primary);
+  background: transparent;
 }
 
 .conv-item.active .conv-name,
@@ -330,7 +429,11 @@ const lastPreview = (conversation: ChatConversation) => {
 }
 
 .list-empty {
-  padding: 40px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 260px;
+  padding: 0 16px;
   color: var(--theme-text-muted);
   font-size: 14px;
   text-align: center;

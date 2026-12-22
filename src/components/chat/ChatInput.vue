@@ -445,7 +445,7 @@ const handleKeydown = (event: KeyboardEvent) => {
   border: 1px solid var(--theme-panel-border);
   border-radius: var(--theme-radius);
   backdrop-filter: blur(10px);
-  box-shadow: var(--theme-shadow-l3), 0 20px 48px -20px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--theme-panel-shadow);
 }
 
 .input-card {

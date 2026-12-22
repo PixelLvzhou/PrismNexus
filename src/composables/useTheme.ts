@@ -36,16 +36,19 @@ export const themes = {
     buttonText: "#000000",
     // —— 语义气泡色（对方气泡渐变表层，与深色背景拉开层次）——
     bubble: "linear-gradient(135deg, #2b3f36 0%, #21322b 55%, #1a2822 100%)",
-    // —— 内凹卡片（聊天室模块区块统一视觉）——
+    // —— 柔和凸起卡片（聊天室区域卡片统一视觉：左上高光 + 右下投影）——
     panelSurface: "#080808",
     panelBorder: "rgba(255, 255, 255, 0.06)",
-    panelInsetShadow:
-      "inset 0 3px 10px rgba(0, 0, 0, 0.65), inset 0 1px 2px rgba(0, 0, 0, 0.6), inset 0 -1px 0 rgba(255, 255, 255, 0.04)",
+    panelShadow:
+      "-10px -10px 26px rgba(255, 255, 255, 0.05), 12px 12px 30px rgba(0, 0, 0, 0.8), inset 1px 1px 0 rgba(255, 255, 255, 0.04), inset -1px -1px 0 rgba(0, 0, 0, 0.55)",
     // —— 阴影分级（柔和大模糊低透明度）——
     shadowL1: "0 1px 2px rgba(0, 0, 0, 0.3), 0 0 10px rgba(0, 0, 0, 0.15)",
     shadowL2: "0 2px 4px rgba(0, 0, 0, 0.25), 0 4px 16px rgba(0, 0, 0, 0.2)",
     shadowL3: "0 4px 8px rgba(0, 0, 0, 0.2), 0 8px 24px rgba(0, 0, 0, 0.25), 0 0 40px rgba(0, 0, 0, 0.15)",
     shadowL4: "0 6px 12px rgba(0, 0, 0, 0.25), 0 12px 32px rgba(0, 0, 0, 0.3), 0 0 48px rgba(0, 0, 0, 0.2)",
+    // —— 消息气泡专用阴影（中性灰，不参与主题色着色）——
+    bubbleShadow: "0 1px 2px rgba(0, 0, 0, 0.28), 0 6px 16px rgba(0, 0, 0, 0.22)",
+    bubbleShadowHover: "0 2px 4px rgba(0, 0, 0, 0.3), 0 10px 24px rgba(0, 0, 0, 0.28)",
     // —— 渐变（柔和方向，主题主色系）——
     gradientPrimary: "linear-gradient(135deg, #5fcd98 0%, #3fa576 100%)",
     gradientPrimaryHover: "linear-gradient(135deg, #7de4ad 0%, #4bbf86 100%)",
@@ -96,16 +99,19 @@ export const themes = {
     buttonText: "#ffffff",
     // —— 语义气泡色（对方气泡渐变表层，需在内凹卡片底色上保持可辨识）——
     bubble: "linear-gradient(135deg, #e7f2ec 0%, #d9ebe1 55%, #c9e2d5 100%)",
-    // —— 内凹卡片（聊天室模块区块统一视觉）——
+    // —— 柔和凸起卡片（聊天室区域卡片统一视觉：左上高光 + 右下投影）——
     panelSurface: "#f4f7f5",
     panelBorder: "rgba(12, 60, 38, 0.1)",
-    panelInsetShadow:
-      "inset 0 3px 10px rgba(12, 60, 38, 0.1), inset 0 1px 2px rgba(12, 60, 38, 0.06), inset 0 -1px 0 rgba(255, 255, 255, 0.95)",
+    panelShadow:
+      "-10px -10px 26px rgba(255, 255, 255, 1), 12px 12px 30px rgba(12, 60, 38, 0.12), inset 1px 1px 0 rgba(255, 255, 255, 0.9), inset -1px -1px 0 rgba(12, 60, 38, 0.05)",
     // —— 阴影分级（柔和大模糊低透明度）——
     shadowL1: "0 1px 2px rgba(12, 60, 38, 0.06), 0 0 10px rgba(12, 60, 38, 0.04)",
     shadowL2: "0 2px 4px rgba(12, 60, 38, 0.08), 0 4px 14px rgba(12, 60, 38, 0.05)",
     shadowL3: "0 4px 8px rgba(12, 60, 38, 0.08), 0 8px 20px rgba(12, 60, 38, 0.06), 0 0 32px rgba(12, 60, 38, 0.04)",
     shadowL4: "0 6px 12px rgba(12, 60, 38, 0.1), 0 12px 28px rgba(12, 60, 38, 0.07), 0 0 40px rgba(12, 60, 38, 0.05)",
+    // —— 消息气泡专用阴影（淡灰中性色，替代原偏绿阴影）——
+    bubbleShadow: "0 1px 2px rgba(120, 128, 136, 0.14), 0 4px 14px rgba(120, 128, 136, 0.16)",
+    bubbleShadowHover: "0 2px 4px rgba(120, 128, 136, 0.16), 0 8px 22px rgba(120, 128, 136, 0.22)",
     // —— 渐变（柔和方向，主题主色系）——
     gradientPrimary: "linear-gradient(135deg, #0ea66b 0%, #087a4b 100%)",
     gradientPrimaryHover: "linear-gradient(135deg, #14bf7a 0%, #0a8c56 100%)",

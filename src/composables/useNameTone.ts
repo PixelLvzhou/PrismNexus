@@ -31,6 +31,29 @@ const LIGHT_TONES = [
 
 const TONE_COUNT = DARK_TONES.length;
 
+// 消息发送人名称专用：高饱和版本，保证在气泡上方具备清晰的视觉层级
+const VIVID_DARK_TONES = [
+  'hsl(168 92% 68%)',  // 青绿
+  'hsl(203 94% 72%)',  // 蓝青
+  'hsl(22 96% 72%)',   // 暖琥珀
+  'hsl(283 82% 76%)',  // 亮紫
+  'hsl(340 90% 74%)',  // 玫红
+  'hsl(45 96% 66%)',   // 金橙
+  'hsl(145 80% 62%)',  // 薄荷绿
+  'hsl(220 90% 74%)',  // 亮雾蓝
+];
+
+const VIVID_LIGHT_TONES = [
+  'hsl(168 90% 34%)',  // 青绿
+  'hsl(203 94% 44%)',  // 蓝青
+  'hsl(18 94% 46%)',   // 暖琥珀
+  'hsl(285 74% 48%)',  // 亮紫
+  'hsl(340 88% 46%)',  // 玫红
+  'hsl(43 92% 36%)',   // 金橙（保持可读对比度）
+  'hsl(145 82% 33%)',  // 薄荷绿
+  'hsl(220 92% 48%)',  // 亮雾蓝
+];
+
 /** 字符串稳定 hash（djb2 变体），返回 32 位正整数 */
 function hash(str: string): number {
   let h = 5381 >>> 0;
@@ -67,7 +90,18 @@ export function toneFor(name: string | null | undefined): string {
   if (!name) return 'var(--theme-primary-text)';
   const pool = currentIsDark() ? DARK_TONES : LIGHT_TONES;
   const idx = hash(name) % TONE_COUNT;
-  return pool[idx];
+  return pool[idx] ?? 'var(--theme-primary-text)';
+}
+
+/**
+ * 消息发送人名称使用的高饱和强调色
+ * 与 toneFor 使用同一套 hash 索引，保证同一用户在列表与消息流中色相一致
+ */
+export function vividToneFor(name: string | null | undefined): string {
+  if (!name) return 'var(--theme-primary-text)';
+  const pool = currentIsDark() ? VIVID_DARK_TONES : VIVID_LIGHT_TONES;
+  const idx = hash(name) % TONE_COUNT;
+  return pool[idx] ?? 'var(--theme-primary-text)';
 }
 
 /**
